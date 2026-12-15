@@ -26,7 +26,7 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           cd macos
-          swiftc Policy.swift tests/main.swift -o "$RUNNER_TEMP/policy"
+          swiftc Policy.swift Environment.swift Library.swift tests/main.swift -o "$RUNNER_TEMP/policy"
           "$RUNNER_TEMP/policy"
           swiftc -swift-version 5 AerialDrop/*.swift AerialCache.swift AerialStore.swift tests/StoreTests.swift -o "$RUNNER_TEMP/store"
           "$RUNNER_TEMP/store"

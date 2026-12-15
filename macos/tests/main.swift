@@ -1,5 +1,23 @@
 import Foundation
 
+// Only a missing playlist means a new installation. Corrupt data must surface
+// as an error so the app can stop imports before copying new videos.
+let playlist = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+defer { try? FileManager.default.removeItem(at: playlist) }
+let empty = try readLibrary(from: playlist)
+precondition(empty.isEmpty)
+try Data("[]".utf8).write(to: playlist)
+let valid = try readLibrary(from: playlist)
+precondition(valid.isEmpty)
+let damaged = Data("[{".utf8)
+try damaged.write(to: playlist)
+do {
+  _ = try readLibrary(from: playlist)
+  fatalError("Corrupt playlist was accepted")
+} catch is DecodingError {}
+let preserved = try Data(contentsOf: playlist)
+precondition(preserved == damaged)
+
 for level in [nil, -1, 0, 10, 20, 21, 100] as [Int?] {
   for battery in [true, false] {
     let p = PowerStatus(battery: battery, level: level)
@@ -16,4 +34,4 @@ for n in 1...20 {
     precondition((0..<n).contains(j) && (n == 1 || i != j))
   }
 }
-print("Swift playback policy checks passed")
+print("Swift playlist and playback policy checks passed")

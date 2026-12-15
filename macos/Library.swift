@@ -44,10 +44,14 @@ struct Media: Codable {
     return item
   }
 }
-func readLibrary() -> [Media] {
-  guard let data = try? Data(contentsOf: libraryURL),
-    let items = try? JSONDecoder().decode([Media].self, from: data)
-  else { return [] }
+func readLibrary(from url: URL = libraryURL) throws -> [Media] {
+  let data: Data
+  do {
+    data = try Data(contentsOf: url)
+  } catch CocoaError.fileReadNoSuchFile {
+    return []
+  }
+  let items = try JSONDecoder().decode([Media].self, from: data)
   return items.filter {
     UUID(uuidString: $0.id) != nil && ["mp4", "m4v", "mov"].contains($0.video.pathExtension)
       && $0.file == $0.id + "." + $0.video.pathExtension && fm.fileExists(atPath: $0.video.path)

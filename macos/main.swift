@@ -84,7 +84,8 @@ final class Wallpaper: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindow
   private var locked = false
   private var covered = false
   private var paused = false
-  private var media = readLibrary()
+  private var media = [Media]()
+  private var libraryReadOnly = false
   private var interval: TimeInterval = 300
   private var rotating: Bool { interval > 0 }
   private var still = false
@@ -180,6 +181,12 @@ final class Wallpaper: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindow
       "period": prefs.bool(forKey: "keepSingleVideo") ? 0 : 300, "matchBackground": false,
       "energy": 1, "hide": true, "language": "system", "display": "auto",
     ])
+    do {
+      media = try readLibrary()
+    } catch {
+      libraryReadOnly = true
+      failure = "save"
+    }
     let seconds = prefs.integer(forKey: "period")
     if periods.contains(seconds) { interval = Double(seconds) }
     still = !aerial.enabled && prefs.bool(forKey: "matchBackground")
@@ -692,6 +699,11 @@ final class Wallpaper: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindow
   }
   private func addVideos() {
     guard let panel, !busy else { return }
+    guard !libraryReadOnly else {
+      failure = "save"
+      publish()
+      return
+    }
     let picker = NSOpenPanel()
     picker.allowedContentTypes = [.mpeg4Movie, .quickTimeMovie, UTType(filenameExtension: "m4v")!]
     picker.allowsMultipleSelection = true
