@@ -115,3 +115,18 @@ func TestLockIsOptInAndTracksSelectionAcrossMissingFiles(t *testing.T) {
 		}
 	}
 }
+
+func TestPreserveUnreadablePlaylist(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "playlist.json")
+	for _, invalid := range []string{"{", "null", "{}", `{"items":null}`} {
+		if err := os.WriteFile(path, []byte(invalid), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if saveState(path, readState(path)) == nil {
+			t.Fatal("overwrote invalid file")
+		}
+		if data, err := os.ReadFile(path); err != nil || string(data) != invalid {
+			t.Fatal("data lost")
+		}
+	}
+}

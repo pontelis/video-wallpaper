@@ -207,7 +207,7 @@ class Wallpaper(Gtk.Application):
             return
         if kind == "energy":
             self.saving = power_pause(self.queue.prefs["energy"])
-        self.update()
+        self.update(persist=kind != "ready")
 
     def update_lock(self):
         if not self.lock:
@@ -236,7 +236,7 @@ class Wallpaper(Gtk.Application):
         self.update()
         return False
 
-    def update(self):
+    def update(self, persist=True):
         if self.timer:
             GLib.source_remove(self.timer)
             self.timer = 0
@@ -245,7 +245,8 @@ class Wallpaper(Gtk.Application):
         try:
             if self.backend and q.prefs["lockBackend"] == self.backend:
                 self.update_lock()
-            q.save()
+            if persist or q.read_only:
+                q.save()
             # Rotation also drives the lock plugin if the desktop layer is unavailable.
             if q.seconds and not self.saving and not q.paused and len(q.videos) > 1:
                 self.timer = GLib.timeout_add_seconds(q.seconds, self.advance)

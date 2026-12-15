@@ -64,7 +64,7 @@ func main() {
 	updateBlock := func() bool {
 		old := s.Blocked
 		s.Blocked = s.block(batteryBlocked(s.Energy), s.Hide && covered(target(s.Display)))
-		if s.Blocked == "saving" || old == "saving" {
+		if s.Blocked != old && (s.Blocked == "saving" || old == "saving") {
 			due = time.Now().Add(time.Duration(s.Seconds) * time.Second)
 		}
 		return s.Blocked != old
@@ -82,7 +82,7 @@ func main() {
 			}
 		})
 	}
-	apply := func() {
+	apply := func(persist bool) {
 		s.Error = ""
 		refreshDisplays(&s)
 		if t := target(s.Display); t != bg.screen {
@@ -100,7 +100,7 @@ func main() {
 		frames.update(&s, panel.Dispatch, func(ctx context.Context, path string) error {
 			return applyFrame(ctx, path, false)
 		}, publish)
-		if err := saveState(p, s); err != nil {
+		if s.readOnly || (persist && saveState(p, s) != nil) {
 			s.Error = "save"
 		}
 		publish()
@@ -126,7 +126,7 @@ func main() {
 			default:
 				s.mutate(a)
 			}
-			apply()
+			apply(a.Type != "ready")
 		})
 	})
 	if err != nil {
@@ -142,7 +142,7 @@ func main() {
 				if bg.hwnd != 0 {
 					if ok, _, _ := isWin.Call(bg.hwnd); ok == 0 {
 						bg = background{}
-						apply()
+						apply(false)
 						return
 					}
 					refreshDisplays(&s)
@@ -157,7 +157,7 @@ func main() {
 				}
 				if len(s.Items) > 1 && !s.Paused && s.Blocked != "saving" && s.Seconds > 0 && !due.IsZero() && time.Now().After(due) {
 					s.mutate(Action{Type: "next"})
-					apply()
+					apply(true)
 				} else {
 					bg.apply(s, s.Blocked != "")
 				}

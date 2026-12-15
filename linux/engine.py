@@ -42,6 +42,7 @@ def power_pause(mode, source=Path("/sys/class/power_supply")):
 class Playlist:
     def __init__(self, path):
         self.path = Path(path)
+        self.read_only = False
         self.videos = []
         self.index = 0
         self.paused = False
@@ -57,29 +58,35 @@ class Playlist:
         )
         try:
             config = json.loads(self.path.read_text())
-            if not isinstance(config, dict):
-                return
+            if not isinstance(config, dict) or not isinstance(
+                config.get("files"), list
+            ):
+                raise ValueError("Unrecognized playlist")
             for key, default in self.prefs.items():
                 value = config.get(key)
                 if type(value) is type(default) and (
                     key != "energy" or value in (0, 1, 2)
                 ):
                     self.prefs[key] = value
-            items = config.get("files", [])
-            if isinstance(items, list):
-                self.add([p for p in items if isinstance(p, str)])
+            self.add([p for p in config["files"] if isinstance(p, str)])
             if config.get("seconds") in PERIODS:
                 self.seconds = config["seconds"]
             active = config.get("selected")
             self.index = self.videos.index(active) if active in self.videos else 0
-        except (OSError, ValueError):
+            if active and active not in self.videos:
+                self.prefs["lockBackend"] = ""
+        except FileNotFoundError:
             pass
+        except (OSError, ValueError):
+            self.read_only = True
 
     @property
     def current(self):
         return self.videos[self.index] if self.videos else None
 
     def save(self):
+        if self.read_only:
+            raise OSError("save")
         data = {
             **self.prefs,
             "files": self.videos,

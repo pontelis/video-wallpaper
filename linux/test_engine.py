@@ -11,8 +11,7 @@ class TestWallpaper(unittest.TestCase):
             config = Path(tmp) / "config.json"
             queue = Playlist(config)
             paths = [
-                Path(tmp) / name
-                for name in ["A.mp4", "горы #2.MP4", "C.webm", "D.txt"]
+                Path(tmp) / name for name in ["A.mp4", "горы #2.MP4", "C.webm", "D.txt"]
             ]
             for p in paths:
                 p.touch()
@@ -72,3 +71,12 @@ class TestWallpaper(unittest.TestCase):
             q.save()
             self.assertEqual(Playlist(p).prefs, q.prefs)
             self.assertIn("--panscan=0", arguments("a", "b", 123, True))
+
+    def test_preserve_unreadable_playlist(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config = Path(tmp) / "playlist.json"
+            for value in ("{", "null", "{}", '{"files":null}'):
+                config.write_text(value)
+                with self.assertRaises(OSError):
+                    Playlist(config).save()
+                self.assertEqual(config.read_text(), value)

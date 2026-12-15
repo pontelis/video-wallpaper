@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"math/rand/v2"
 	"net/url"
 	"os"
@@ -15,6 +16,7 @@ type Video struct {
 	Src   string `json:"src"`
 }
 type State struct {
+	readOnly  bool
 	SyncLock  bool      `json:"syncLock"`
 	LockError bool      `json:"lockError,omitempty"`
 	Language  string    `json:"language"`
@@ -153,17 +155,19 @@ func localPath(src string) string {
 func readState(p string) State {
 	s := State{Hide: true, Energy: 1, Display: "auto", Language: "system", System: "Windows", Seconds: 300, Items: []Video{}}
 	b, err := os.ReadFile(p)
-	if err != nil {
+	if errors.Is(err, os.ErrNotExist) {
 		return s
 	}
 	stored := s
-	if json.Unmarshal(b, &stored) != nil {
+	stored.Items = nil
+	if err != nil || json.Unmarshal(b, &stored) != nil || stored.Items == nil {
+		s.readOnly = true
 		return s
 	}
 	s.mutate(Action{Type: "interval", Value: stored.Seconds})
 	s.Language, s.Shuffle, s.Fit, s.Hide, s.Display = stored.Language, stored.Shuffle, stored.Fit, stored.Hide, stored.Display
 	s.mutate(Action{Type: "energy", Value: stored.Energy})
-	s.SyncLock = stored.SyncLock
+	s.SyncLock = stored.SyncLock && len(stored.Items) == 0
 	for i, v := range stored.Items {
 		path := localPath(v.Src)
 		if path == "" {
@@ -175,6 +179,7 @@ func readState(p string) State {
 			for j, item := range s.Items {
 				if strings.EqualFold(item.Src, v.Src) {
 					s.Index = j
+					s.SyncLock = stored.SyncLock
 					break
 				}
 			}
@@ -185,6 +190,9 @@ func readState(p string) State {
 
 // A failed write must leave the old playlist intact.
 func saveState(path string, s State) error {
+	if s.readOnly {
+		return errors.New("preserving unreadable playlist")
+	}
 	s.Error, s.Blocked, s.Displays, s.LockError = "", "", nil, false
 	data, err := json.Marshal(s)
 	if err != nil {
