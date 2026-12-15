@@ -17,7 +17,7 @@ Pilih MP4 dengan kodek H.264. Matikan pergantian otomatis untuk mengulang satu v
 
 Terlihat oleh siapa saja sebelum kunci dibuka.
 
-> Versi 1.2.0 belum menyertakan fitur layar kunci untuk Windows dan Linux. Bangun aplikasi dari kode sumber untuk mencobanya.
+> Windows / Linux · [v1.3.0+](https://github.com/pontelis/video-wallpaper/releases/tag/v1.3.0)
 
 ### macOS 26–27 · Aerial
 

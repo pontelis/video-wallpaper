@@ -17,7 +17,7 @@ Chọn tệp MP4 dùng H.264. Tắt tính năng tự chuyển để lặp lại 
 
 Mọi người đều có thể xem trước khi mở khóa.
 
-> Bản 1.2.0 chưa có tính năng màn hình khóa cho Windows và Linux. Hãy biên dịch từ mã nguồn để dùng thử.
+> Windows / Linux · [v1.3.0+](https://github.com/pontelis/video-wallpaper/releases/tag/v1.3.0)
 
 ### macOS 26–27 · Aerial
 

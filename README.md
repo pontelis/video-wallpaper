@@ -59,7 +59,7 @@ Extract the ZIP and run **Video Wallpaper.exe**. Requires Microsoft Edge WebView
 
 ### Linux preview
 
-On Debian or Ubuntu with WebKitGTK 4.1, install the downloaded package with `sudo apt install ./video-wallpaper_1.2.0_all.deb`. For the tarball, install Python 3.9+, PyGObject, GTK 3, WebKitGTK 4.1, GStreamer codecs and mpv. Extract it and run `python3 video-wallpaper/app.py`. Minimize to keep playing.
+On Debian or Ubuntu with WebKitGTK 4.1, install the downloaded package with `sudo apt install ./video-wallpaper_1.3.0_all.deb`. For the tarball, install Python 3.9+, PyGObject, GTK 3, WebKitGTK 4.1, GStreamer codecs and mpv. Extract it and run `python3 video-wallpaper/app.py`. Minimize to keep playing.
 
 X11 requires a window manager that honors desktop windows. Wayland requires mpvpaper and a compositor supporting wlr-layer-shell. The desktop layer does not support GNOME Wayland. Desktop icon managers can cover the player.
 
@@ -71,7 +71,7 @@ The app can pass the selected local file to an existing lock screen plugin. The 
 2. In Video Wallpaper, enable **Settings → Sync lock screen**. Select a video or let the timer advance. The plugin reads the updated source at the next lock. The app does not install or activate extensions.
 3. To restore the previous plugin source, disable sync while the plugin is available. The app keeps a small settings backup in its configuration directory and leaves a newer manual choice alone. A missing plugin or a conflicting manual edit stops synchronization. Re-enable it after resolving the issue.
 
-The Windows and Linux lock options are experimental. The v1.2.0 download predates them. Use a build from this source to test them.
+Windows and Linux lock screen sync is experimental and available from version 1.3.0. It is off by default.
 
 ## Files and languages
 

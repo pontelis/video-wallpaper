@@ -17,7 +17,7 @@ macOS 14+ · Windows 10/11 x64 + WebView2 · Linux + mpv + WebKitGTK 4.1
 
 解锁前任何人都能看到。
 
-> 1.2.0 版尚未包含 Windows 和 Linux 的锁屏选项。请从此分支构建后测试。
+> Windows / Linux · [v1.3.0+](https://github.com/pontelis/video-wallpaper/releases/tag/v1.3.0)
 
 ### macOS 26–27 · Aerial
 

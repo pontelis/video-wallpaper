@@ -17,7 +17,7 @@ Kies een MP4 met H.264. Zet automatisch wisselen uit om één video te herhalen 
 
 Voor iedereen zichtbaar vóór ontgrendeling.
 
-> De functies voor het vergrendelscherm op Windows en Linux ontbreken in versie 1.2.0. Bouw de app vanuit de broncode om ze te testen.
+> Windows / Linux · [v1.3.0+](https://github.com/pontelis/video-wallpaper/releases/tag/v1.3.0)
 
 ### macOS 26–27 · Aerial
 

@@ -17,7 +17,7 @@ macOS 14+ · Windows 10/11 x64 + WebView2 · Linux + mpv + WebKitGTK 4.1
 
 До розблокування фон видно всім.
 
-> У версії 1.2.0 синхронізація екрана блокування для Windows і Linux ще недоступна. Щоб спробувати її, зберіть програму з вихідного коду.
+> Windows / Linux · [v1.3.0+](https://github.com/pontelis/video-wallpaper/releases/tag/v1.3.0)
 
 ### macOS 26–27 · Aerial
 

@@ -17,7 +17,7 @@ Elige archivos MP4 con H.264. Desactiva la rotación para repetir un vídeo o fi
 
 Visible para cualquiera antes de desbloquear.
 
-> Las opciones de bloqueo de Windows y Linux requieren compilar esta rama. La versión 1.2.0 todavía no las incluye.
+> Windows / Linux · [v1.3.0+](https://github.com/pontelis/video-wallpaper/releases/tag/v1.3.0)
 
 ### macOS 26–27 · Aerial
 

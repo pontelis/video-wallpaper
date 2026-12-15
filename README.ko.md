@@ -17,7 +17,7 @@ H.264로 인코딩한 MP4 파일을 선택하세요. 한 영상만 반복하려�
 
 잠금을 해제하기 전에 누구나 볼 수 있습니다.
 
-> 1.2.0에는 Windows 및 Linux 잠금 화면 옵션이 없습니다. 이 브랜치에서 빌드해 테스트하세요.
+> Windows / Linux · [v1.3.0+](https://github.com/pontelis/video-wallpaper/releases/tag/v1.3.0)
 
 ### macOS 26–27 · Aerial
 

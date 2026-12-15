@@ -17,7 +17,7 @@ H.264 formatidagi MP4 fayllarini tanlang. Bitta videoni takrorlash uchun almashi
 
 Qulf ochilguncha fon hammaga ko‘rinadi.
 
-> Windows va Linux uchun qulf ekrani funksiyalari 1.2.0 versiyasiga kirmagan. Ularni sinash uchun koddan yig‘ing.
+> Windows / Linux · [v1.3.0+](https://github.com/pontelis/video-wallpaper/releases/tag/v1.3.0)
 
 ### macOS 26–27 · Aerial
 

@@ -17,7 +17,7 @@ H.264 वाला MP4 वीडियो चुनें। एक ही व�
 
 अनलॉक करने से पहले कोई भी इसे देख सकता है।
 
-> संस्करण 1.2.0 में Windows और Linux के लिए लॉक स्क्रीन की सुविधा शामिल नहीं है। इसे आज़माने के लिए ऐप को सोर्स कोड से बनाएँ।
+> Windows / Linux · [v1.3.0+](https://github.com/pontelis/video-wallpaper/releases/tag/v1.3.0)
 
 ### macOS 26–27 · Aerial
 

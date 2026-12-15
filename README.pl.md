@@ -17,7 +17,7 @@ Wybierz plik MP4 z kodekiem H.264. Wyłącz automatyczną zmianę, aby powtarza�
 
 Widoczne dla każdego przed odblokowaniem.
 
-> Wersja 1.2.0 nie obsługuje ekranu blokady w systemach Windows i Linux. Aby wypróbować tę funkcję, skompiluj program ze źródeł.
+> Windows / Linux · [v1.3.0+](https://github.com/pontelis/video-wallpaper/releases/tag/v1.3.0)
 
 ### macOS 26–27 · Aerial
 
