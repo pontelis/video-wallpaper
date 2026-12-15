@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	_ "embed"
 	"encoding/json"
 	webview "github.com/jchv/go-webview2"
@@ -57,6 +58,8 @@ func main() {
 	panel.SetSize(740, 540, webview.HintMin)
 	hwnd := uintptr(panel.Window())
 	var bg background
+	var frames frameSync
+	defer frames.stop()
 	var due time.Time
 	updateBlock := func() bool {
 		old := s.Blocked
@@ -94,7 +97,10 @@ func main() {
 		}
 		bg.apply(s, s.Blocked != "")
 		due = time.Now().Add(time.Duration(s.Seconds) * time.Second)
-		if err := os.WriteFile(p, []byte(asJSON(s)), 0600); err != nil {
+		frames.update(&s, panel.Dispatch, func(ctx context.Context, path string) error {
+			return applyFrame(ctx, path, false)
+		}, publish)
+		if err := saveState(p, s); err != nil {
 			s.Error = "save"
 		}
 		publish()
