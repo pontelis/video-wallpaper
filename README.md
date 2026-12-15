@@ -4,7 +4,11 @@
 
 Play a local video behind your desktop icons. Choose one clip, rotate a playlist or shuffle without repeating the current track. The controls use React and shadcn/ui in the system web view.
 
-[Download builds](https://github.com/pontelis/video-wallpaper/releases) · [Русский](README.ru.md) · [MIT license](LICENSE)
+[Download builds](https://github.com/pontelis/video-wallpaper/releases) · [Contribute](CONTRIBUTING.md) · [MIT license](LICENSE)
+
+## Languages
+
+[Русский](README.ru.md) · [O‘zbekcha](README.uz.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Português (Brasil)](README.pt.md) · [简体中文](README.zh.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md) · [Polski](README.pl.md) · [Українська](README.uk.md) · [Nederlands](README.nl.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · [العربية](README.ar.md) · [हिन्दी](README.hi.md) · [ไทย](README.th.md)
 
 ## Start playing
 
@@ -23,7 +27,7 @@ The app works offline. It has no account system, analytics or media uploads. Bri
 | Choose one monitor | Yes | Yes | X11. Wayland targets all outputs |
 | Pause when covered | Window occlusion | Full-screen foreground window | Maximized or full-screen foreground window on X11 |
 | Pause by foreground app | Yes | — | — |
-| Lock screen sync | Experimental on macOS 26–27 | — | — |
+| Lock screen sync | Experimental Aerial video on macOS 26–27 | Optional still frame | Video with a GNOME or Plasma 6 plugin |
 
 ### macOS 14 and later
 
@@ -45,11 +49,23 @@ Turning sync off stops future updates and keeps the last system wallpaper. Choos
 
 Extract the ZIP and run **Video Wallpaper.exe**. Requires Microsoft Edge WebView2 Runtime and the Explorer desktop. Minimize the panel to keep playing. Closing it stops playback. The wallpaper layer depends on Explorer's window layout, which can change between Windows builds.
 
+**Use a still frame on the lock screen** is off by default. With this option enabled, a change of clip extracts one image near the start of the file. A local Windows PowerShell 5.1 helper uses [MediaComposition](https://learn.microsoft.com/en-us/uwp/api/windows.media.editing.mediacomposition.getthumbnailasync) and the [LockScreen image API](https://learn.microsoft.com/en-us/uwp/api/windows.system.userprofile.lockscreen.setimagestreamasync). The picture can be seen by anyone before unlock. Disabling sync stops future changes and leaves the last image in place. Use Windows Personalization to choose another image or re-enable Spotlight. Local policies and codecs can prevent the update. Windows controls whether the picture also appears at sign-in.
+
 ### Linux preview
 
 On Debian or Ubuntu with WebKitGTK 4.1, install the downloaded package with `sudo apt install ./video-wallpaper_1.2.0_all.deb`. For the tarball, install Python 3.9+, PyGObject, GTK 3, WebKitGTK 4.1, GStreamer codecs and mpv. Extract it and run `python3 video-wallpaper/app.py`. Minimize to keep playing.
 
-X11 requires a window manager that honors desktop windows. Wayland requires mpvpaper and a compositor supporting wlr-layer-shell. GNOME Wayland is unsupported. Desktop icon managers can cover the player.
+X11 requires a window manager that honors desktop windows. Wayland requires mpvpaper and a compositor supporting wlr-layer-shell. The desktop layer does not support GNOME Wayland. Desktop icon managers can cover the player.
+
+#### Optional Linux lock screen video
+
+The app can pass the selected local file to an existing lock screen plugin. The plugin controls playback, audio and visibility during password entry. Use clips suitable for public display and check the plugin’s audio settings first. This is independent of the desktop layer and does not change the login manager.
+
+1. On GNOME, install and enable [Live Lock Screen](https://extensions.gnome.org/extension/9419/live-lock-screen/) and install mpv. On KDE Plasma 6, install [Smart Video Wallpaper Reborn](https://github.com/luisbocanegra/plasma-smart-video-wallpaper-reborn), select it for **Screen Locking → Appearance**, and make sure `kreadconfig6` and `kwriteconfig6` are installed.
+2. In Video Wallpaper, enable **Settings → Sync lock screen**. Select a video or let the timer advance. The plugin reads the updated source at the next lock. The app does not install or activate extensions.
+3. To restore the previous plugin source, disable sync while the plugin is available. The app keeps a small settings backup in its configuration directory and leaves a newer manual choice alone. A missing plugin or a conflicting manual edit stops synchronization. Re-enable it after resolving the issue.
+
+The Windows and Linux lock options are experimental. The v1.2.0 download predates them. Use a build from this source to test them.
 
 ## Files and languages
 
@@ -68,7 +84,7 @@ Start in the repository root with Node.js 22.18+ and npm. Build the shared inter
 **macOS** needs Xcode command line tools with the macOS 26 SDK or newer. The desktop player targets macOS 14. Aerial tests use a temporary catalogue.
 
 ```sh
-(cd macos && swiftc Policy.swift tests/main.swift -o /tmp/vw-policy && /tmp/vw-policy)
+(cd macos && swiftc Policy.swift Environment.swift Library.swift tests/main.swift -o /tmp/vw-policy && /tmp/vw-policy)
 (cd macos && swiftc -swift-version 5 AerialDrop/*.swift AerialCache.swift AerialStore.swift tests/StoreTests.swift -o /tmp/vw-store && /tmp/vw-store)
 bash macos/build.sh
 ```
@@ -86,6 +102,10 @@ bash macos/build.sh
 ```
 
 Find packages under `build/`. For a UI change, check the narrowest panel size and Arabic layout. For playback changes, include the host OS, desktop environment and a reproducible test. Keep private clips, catalogue snapshots and credentials out of issues and commits.
+
+## Contributing
+
+See the [contribution guide](CONTRIBUTING.md) for development, testing and translation instructions and [AGENTS.md](AGENTS.md) for coding assistant guidance.
 
 ## Credits
 
