@@ -1,3 +1,4 @@
+import type { State } from "./host"
 import catalog from "./locales.json" with { type: "json" }
 export type Language = keyof typeof catalog
 export type Texts = typeof catalog.en
@@ -22,4 +23,17 @@ export function period(code: Language, seconds: number) {
     unit: seconds === 3600 ? "hour" : "minute",
     unitDisplay: "short",
   }).format(seconds === 3600 ? 1 : seconds / 60)
+}
+
+export function displayOptions(
+  { system, display, displays = [] }: Pick<State, "system" | "display" | "displays">,
+  t: Texts,
+) {
+  const mac = system === "macOS"
+  const options: [string, string][] = [["auto", mac ? t.allDisplays : t.auto]]
+  if (mac && display && display !== "auto" && !displays.some((d) => d.id === display)) {
+    options.push([display, t.disconnected])
+  }
+  for (const { id, name } of displays) options.push([id, name])
+  return options
 }

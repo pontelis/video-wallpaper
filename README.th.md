@@ -17,7 +17,7 @@ macOS 14+ · Windows 10/11 x64 + WebView2 · Linux + mpv + WebKitGTK 4.1
 
 ทุกคนมองเห็นได้ก่อนปลดล็อก
 
-> รุ่น 1.2.0 ยังไม่มีฟีเจอร์หน้าจอล็อกสำหรับ Windows และ Linux หากต้องการทดลองใช้ ให้สร้างแอปจากซอร์สโค้ด
+> Windows / Linux · [v1.3.0+](https://github.com/pontelis/video-wallpaper/releases/tag/v1.3.0)
 
 ### macOS 26–27 · Aerial
 

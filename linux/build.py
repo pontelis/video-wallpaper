@@ -20,7 +20,7 @@ Terminal=false
 """
 launcher = b'#!/bin/sh\nexec /usr/bin/python3 /usr/share/video-wallpaper/app.py "$@"\n'
 control = b"""Package: video-wallpaper
-Version: 1.2.0
+Version: 1.3.0
 Section: utils
 Priority: optional
 Architecture: all
@@ -79,8 +79,10 @@ for label, body in [
     header = f"{label:<16}{0:<12}{0:<6}{0:<6}{'100644':<8}{len(body):<10}`\n".encode()
     assert len(header) == 60
     deb += header + body + (b"\n" if len(body) % 2 else b"")
-(out / "video-wallpaper_1.2.0_all.deb").write_bytes(deb)
-files["README.md"] = ((root / "README.md").read_bytes(), 0o644)
+(out / "video-wallpaper_1.3.0_all.deb").write_bytes(deb)
+for guide in [*sorted(root.glob("README*.md")), root / "CONTRIBUTING.md", root / "AGENTS.md"]:
+    files[guide.name] = (guide.read_bytes(), 0o644)
+files["assets/icon.png"] = files["icon.png"]
 (out / "Video-Wallpaper-Linux.tar.gz").write_bytes(
     tgz({name + "/" + k: v for k, v in files.items()})
 )

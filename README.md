@@ -24,7 +24,7 @@ The app works offline. It has no account system, analytics or media uploads. Bri
 | | macOS | Windows | Linux |
 |---|---|---|---|
 | Playback | AVFoundation | WebView2 with Explorer | mpv on X11, mpvpaper on compatible Wayland compositors |
-| Choose one monitor | Yes | Yes | X11. Wayland targets all outputs |
+| Monitor selection | All displays or one | One | One on X11. Wayland targets all outputs |
 | Pause when covered | Window occlusion | Full-screen foreground window | Maximized or full-screen foreground window on X11 |
 | Pause by foreground app | Yes | — | — |
 | Lock screen sync | Experimental Aerial video on macOS 26–27 | Optional still frame | Video with a GNOME or Plasma 6 plugin |
@@ -33,7 +33,11 @@ The app works offline. It has no account system, analytics or media uploads. Bri
 
 Unzip the universal app and move it to Applications. Preview builds have an ad hoc signature and are not notarized. If Gatekeeper blocks a download, build from source locally. Close the panel to keep playback running. Reopen it from the menu bar or launch the app again. **Quit** stops playback and unregisters the login item.
 
-**Match Mission Control background** sets a still frame as the system desktop picture to reduce flashes during transitions. Turning it off attempts to restore the previous image on the current display and Space. Other Spaces can retain that frame. This option is hidden when lock screen sync is enabled.
+**Settings → Display → All displays** plays the same video in sync on every connected desktop. When you upgrade from 1.2.0, the previous **Automatic** setting now includes external displays. Select a specific monitor before connecting a projector if you only want video on one screen. A pinned monitor keeps its selection while disconnected. The player waits for it to return.
+
+With **Pause when covered** on, the video keeps playing as long as any selected desktop is visible. Once all are fully covered for two seconds, playback pauses. Uncovering either desktop resumes playback unless manual pause, power saving or another pause rule is active.
+
+**Match Mission Control background** sets a still frame as the system desktop picture to reduce flashes during transitions. In All displays mode the still targets the built-in display or the first available display. Turning it off attempts to restore the previous image on the current display and Space. Other Spaces can retain that frame. This option is hidden when lock screen sync is enabled.
 
 #### Optional Aerial integration
 
@@ -55,7 +59,7 @@ Extract the ZIP and run **Video Wallpaper.exe**. Requires Microsoft Edge WebView
 
 ### Linux preview
 
-On Debian or Ubuntu with WebKitGTK 4.1, install the downloaded package with `sudo apt install ./video-wallpaper_1.2.0_all.deb`. For the tarball, install Python 3.9+, PyGObject, GTK 3, WebKitGTK 4.1, GStreamer codecs and mpv. Extract it and run `python3 video-wallpaper/app.py`. Minimize to keep playing.
+On Debian or Ubuntu with WebKitGTK 4.1, install the downloaded package with `sudo apt install ./video-wallpaper_1.3.0_all.deb`. For the tarball, install Python 3.9+, PyGObject, GTK 3, WebKitGTK 4.1, GStreamer codecs and mpv. Extract it and run `python3 video-wallpaper/app.py`. Minimize to keep playing.
 
 X11 requires a window manager that honors desktop windows. Wayland requires mpvpaper and a compositor supporting wlr-layer-shell. The desktop layer does not support GNOME Wayland. Desktop icon managers can cover the player.
 
@@ -67,7 +71,7 @@ The app can pass the selected local file to an existing lock screen plugin. The 
 2. In Video Wallpaper, enable **Settings → Sync lock screen**. Select a video or let the timer advance. The plugin reads the updated source at the next lock. The app does not install or activate extensions.
 3. To restore the previous plugin source, disable sync while the plugin is available. The app keeps a small settings backup in its configuration directory and leaves a newer manual choice alone. A missing plugin or a conflicting manual edit stops synchronization. Re-enable it after resolving the issue.
 
-The Windows and Linux lock options are experimental. The v1.2.0 download predates them. Use a build from this source to test them.
+Windows and Linux lock screen sync is experimental and available from version 1.3.0. It is off by default.
 
 ## Files and languages
 
@@ -87,6 +91,7 @@ Start in the repository root with Node.js 22.18+ and npm. Build the shared inter
 
 ```sh
 (cd macos && swiftc Policy.swift Environment.swift Library.swift tests/main.swift -o /tmp/vw-policy && /tmp/vw-policy)
+(cd macos && swiftc -swift-version 5 Desktop.swift tests/Displays.swift -o /tmp/vw-displays && /tmp/vw-displays)
 (cd macos && swiftc -swift-version 5 AerialDrop/*.swift AerialCache.swift AerialStore.swift tests/StoreTests.swift -o /tmp/vw-store && /tmp/vw-store)
 bash macos/build.sh
 ```

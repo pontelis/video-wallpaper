@@ -17,7 +17,7 @@ H.264 kodlu bir MP4 seçin. Aynı videoyu tekrarlamak için otomatik geçişi ka
 
 Kilit açılmadan önce herkes görebilir.
 
-> Windows ve Linux için kilit ekranı desteği 1.2.0 sürümünde yoktur. Denemek için kaynak koddan derleyin.
+> Windows / Linux · [v1.3.0+](https://github.com/pontelis/video-wallpaper/releases/tag/v1.3.0)
 
 ### macOS 26–27 · Aerial
 

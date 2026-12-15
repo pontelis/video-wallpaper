@@ -17,7 +17,7 @@ Wähle MP4-Dateien mit H.264. Für ein einziges Video schaltest du den Wechsel a
 
 Vor dem Entsperren für alle sichtbar.
 
-> Die Sperrbildschirmoptionen für Windows und Linux fehlen in Version 1.2.0. Zum Testen kannst du diesen Branch selbst bauen.
+> Windows / Linux · [v1.3.0+](https://github.com/pontelis/video-wallpaper/releases/tag/v1.3.0)
 
 ### macOS 26–27 · Aerial
 

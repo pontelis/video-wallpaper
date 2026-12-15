@@ -17,7 +17,7 @@ H.264 の MP4 ファイルを選びます。1 本だけ繰り返すには切り�
 
 ロック解除前に誰でも見ることができます。
 
-> Windows と Linux のロック画面機能は 1.2.0 に含まれていません。このブランチをビルドしてお試しください。
+> Windows / Linux · [v1.3.0+](https://github.com/pontelis/video-wallpaper/releases/tag/v1.3.0)
 
 ### macOS 26–27 · Aerial
 

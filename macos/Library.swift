@@ -81,7 +81,7 @@ func isOurs(_ url: URL) -> Bool {
 }
 func applyStill(_ media: Media, force: Bool = false) throws {
   let ws = NSWorkspace.shared
-  guard let screen = selectedDisplay(), let previous = ws.desktopImageURL(for: screen),
+  guard let screen = backdropDisplay(), let previous = ws.desktopImageURL(for: screen),
     force || previous.standardizedFileURL != media.still.standardizedFileURL,
     fm.fileExists(atPath: media.still.path)
   else { return }
@@ -103,7 +103,7 @@ func applyStill(_ media: Media, force: Bool = false) throws {
 }
 func restoreStill() throws {
   let ws = NSWorkspace.shared
-  guard let screen = selectedDisplay(), let previous = ws.desktopImageURL(for: screen),
+  guard let screen = backdropDisplay(), let previous = ws.desktopImageURL(for: screen),
     fm.fileExists(atPath: originalURL(for: screen).path)
   else { return }
   if isOurs(previous) {
