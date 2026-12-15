@@ -20,7 +20,9 @@ function Wait-VwResult($operation, [type] $type) {
 $file = Wait-VwResult ([Windows.Storage.StorageFile]::GetFileFromPathAsync($env:VW_MEDIA)) ([Windows.Storage.StorageFile])
 $clip = Wait-VwResult ([Windows.Media.Editing.MediaClip]::CreateFromFileAsync($file)) ([Windows.Media.Editing.MediaClip])
 $composition = [Windows.Media.Editing.MediaComposition]::new()
-$composition.Clips.Add($clip)
+# IVector<T> is exposed to Windows PowerShell as an opaque COM object.
+$clipsType = [System.Collections.Generic.ICollection[Windows.Media.Editing.MediaClip]]
+$clipsType.GetMethod('Add').Invoke($composition.Clips, @($clip))
 $time = [TimeSpan]::FromMilliseconds([Math]::Min(500.0, $clip.OriginalDuration.TotalMilliseconds / 2))
 $operation = $composition.GetThumbnailAsync($time, 0, 0, [Windows.Media.Editing.VideoFramePrecision]::NearestFrame)
 $image = Wait-VwResult $operation ([Windows.Graphics.Imaging.ImageStream])
@@ -32,5 +34,5 @@ try {
         [System.WindowsRuntimeSystemExtensions]::AsTask($action).GetAwaiter().GetResult()
     }
 } finally {
-    $image.Dispose()
+    ([System.IDisposable]$image).Dispose()
 }
