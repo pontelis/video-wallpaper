@@ -43,6 +43,8 @@ The lock icon indicates the selected system wallpaper. Manual changes and timed 
 
 **This feature uses private macOS file formats.** It adds entries to the user Aerial catalogue, changes the linked desktop and idle wallpaper for all Spaces and displays, and restarts the current user's wallpaper services. This can cause a brief transition. A system update may reset the selection or break compatibility. The system controls animation timing, the password prompt and display sleep. The app does not change authentication, FileVault or the pre-boot login screen.
 
+If the selected copy disappears from the app library and another clip is available, the app disables Aerial sync and Mission Control matching before playing the fallback. Select a new clip and re-enable the desired option.
+
 Turning sync off stops future updates and keeps the last system wallpaper. Choose another wallpaper through System Settings to change it. Removing clips clears their app cache. Published Aerial copies stay in the macOS catalogue and can remain visible on the lock screen. Local snapshots of the catalogue and wallpaper selection are stored under `~/Library/Application Support/Video Wallpaper/Aerial Backups`. The first automatic snapshot and seven recent ones are retained.
 
 ### Windows 10/11 x64 preview

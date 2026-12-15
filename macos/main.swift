@@ -182,7 +182,16 @@ final class Wallpaper: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindow
       "energy": 1, "hide": true, "language": "system", "display": "auto",
     ])
     do {
-      media = try readLibrary()
+      let library = try readLibrary(
+        selectedID: prefs.string(forKey: "clipID"), legacyIndex: prefs.integer(forKey: "clipIndex"))
+      media = library.items
+      if let restored = library.index {
+        index = restored
+      } else if !media.isEmpty {
+        // An unrelated fallback clip must not become the system wallpaper.
+        if aerial.enabled { aerial.setEnabled(false) }
+        prefs.set(false, forKey: "matchBackground")
+      }
     } catch {
       libraryReadOnly = true
       failure = "save"
@@ -190,9 +199,6 @@ final class Wallpaper: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindow
     let seconds = prefs.integer(forKey: "period")
     if periods.contains(seconds) { interval = Double(seconds) }
     still = !aerial.enabled && prefs.bool(forKey: "matchBackground")
-    if media.indices.contains(prefs.integer(forKey: "clipIndex")) {
-      index = prefs.integer(forKey: "clipIndex")
-    }
     powerPoll = Timer.scheduledTimer(withTimeInterval: 12, repeats: true) { [weak self] _ in
       self?.refreshPower()
     }
@@ -378,6 +384,7 @@ final class Wallpaper: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindow
     failure = nil
     // A quick A → B → A selection may reuse A's visible layer. Persist
     // A before returning so the backdrop and next launch match the panel.
+    prefs.set(media[index].id, forKey: "clipID")
     prefs.set(index, forKey: "clipIndex")
     if still { setBackdrop() }
     if current?.index == number {
@@ -760,6 +767,8 @@ final class Wallpaper: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindow
     if media.isEmpty {
       desktop.orderOut(nil)
       index = 0
+      prefs.removeObject(forKey: "clipID")
+      prefs.removeObject(forKey: "clipIndex")
       syncLock()
       paused = false
       updateIcon()

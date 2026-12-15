@@ -2,13 +2,16 @@ import Foundation
 
 // Only a missing playlist means a new installation. Corrupt data must surface
 // as an error so the app can stop imports before copying new videos.
-let playlist = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-defer { try? FileManager.default.removeItem(at: playlist) }
+let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+let folder = root.appendingPathComponent("Media")
+let playlist = root.appendingPathComponent("playlist.json")
+try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+defer { try? fm.removeItem(at: root) }
 let empty = try readLibrary(from: playlist)
-precondition(empty.isEmpty)
+precondition(empty.items.isEmpty)
 try Data("[]".utf8).write(to: playlist)
 let valid = try readLibrary(from: playlist)
-precondition(valid.isEmpty)
+precondition(valid.items.isEmpty)
 let damaged = Data("[{".utf8)
 try damaged.write(to: playlist)
 do {
@@ -17,6 +20,19 @@ do {
 } catch is DecodingError {}
 let preserved = try Data(contentsOf: playlist)
 precondition(preserved == damaged)
+
+let clips = ["A", "B", "C"].map { title in
+  let id = UUID().uuidString
+  return Media(id: id, title: title, file: id + ".mp4")
+}
+try JSONEncoder().encode(clips).write(to: playlist)
+for clip in clips.dropFirst() { try Data([0]).write(to: folder.appendingPathComponent(clip.file)) }
+let migrated = try readLibrary(from: playlist, legacyIndex: 1)
+precondition(migrated.items.map { $0.title } == ["B", "C"] && migrated.index == 0)
+let restored = try readLibrary(from: playlist, selectedID: clips[2].id, legacyIndex: 0)
+precondition(restored.index == 1)
+let missing = try readLibrary(from: playlist, selectedID: clips[0].id)
+precondition(missing.index == nil)
 
 for level in [nil, -1, 0, 10, 20, 21, 100] as [Int?] {
   for battery in [true, false] {
