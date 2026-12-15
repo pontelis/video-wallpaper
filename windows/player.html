@@ -1,0 +1,15 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src file:">
+<style>*{margin:0}video{display:block;width:100vw;height:100vh;object-fit:cover;pointer-events:none}body{background:#101013}</style>
+</head><body><video muted loop playsinline></video>
+<script>
+const v = document.querySelector("video");
+v.muted = true;
+v.onerror = () => window.chrome.webview.postMessage('failed');
+window.update = (url,paused,fit) => {
+  v.style.objectFit=fit?"contain":"cover";
+  if (v.getAttribute('src')!==url) v.src=url;
+  if (paused) v.pause(); else v.play().catch(e=>{if(e.name!=="AbortError")window.chrome.webview.postMessage("failed")});
+}
+window.chrome.webview.postMessage("loaded")
+</script></body></html>

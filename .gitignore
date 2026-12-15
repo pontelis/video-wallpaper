@@ -1,0 +1,9 @@
+.DS_Store
+ui/node_modules/
+ui/dist/
+build/
+windows/*.syso
+windows/index.html
+windows/icon.ico
+__pycache__/
+*.pyc

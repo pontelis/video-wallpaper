@@ -1,0 +1,10 @@
+import fs from "node:fs"
+const png=fs.readFileSync('../assets/icon.png')
+const head=Buffer.alloc(22)
+head.writeUInt16LE(1,2)
+head.writeUInt16LE(1,4)
+head.writeUInt16LE(1,10)
+head.writeUInt16LE(32,12)
+head.writeUInt32LE(png.length,14)
+head.writeUInt32LE(head.length,18)
+fs.writeFileSync("icon.ico", Buffer.concat([head,png]))

@@ -1,0 +1,50 @@
+name: Build and test
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, windows-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - name: Shared controls and translations
+        run: cd ui && npm ci && npm test && npm run build
+      - name: Swift tests and universal app
+        if: runner.os == 'macOS'
+        run: |
+          cd macos
+          swiftc Policy.swift tests/main.swift -o "$RUNNER_TEMP/policy"
+          "$RUNNER_TEMP/policy"
+          swiftc -swift-version 5 AerialDrop/*.swift AerialCache.swift AerialStore.swift tests/StoreTests.swift -o "$RUNNER_TEMP/store"
+          "$RUNNER_TEMP/store"
+          bash build.sh
+      - uses: actions/setup-go@v5
+        if: runner.os == 'Windows'
+        with:
+          go-version-file: windows/go.mod
+          cache-dependency-path: windows/go.sum
+      - name: Windows build and policy tests
+        if: runner.os == 'Windows'
+        run: cd windows && bash build.sh && go test ./... && go vet ./...
+      - name: Linux tests and packages
+        if: runner.os == 'Linux'
+        run: |
+          cd linux
+          python3 -m unittest -v
+          python3 -m py_compile app.py
+          python3 build.py
+          dpkg-deb --info ../build/linux/*.deb
+          dpkg-deb --contents ../build/linux/*.deb
