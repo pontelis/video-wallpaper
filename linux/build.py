@@ -51,6 +51,7 @@ files = {
         "LICENSE": "LICENSE",
         "locales.json": "ui/src/locales.json",
         "app.py": "linux/app.py",
+        "lockscreen.py": "linux/lockscreen.py",
         "engine.py": "linux/engine.py",
         "index.html": "ui/dist/index.html",
         "icon.png": "assets/icon.png",

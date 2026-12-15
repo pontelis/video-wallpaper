@@ -21,6 +21,9 @@ export type State = {
   displays?: { id: string; name: string }[]
   apps?: { id: string; name: string }[]
   login?: boolean
+  syncLock?: boolean
+  lockError?: boolean
+  lockBackend?: "GNOME" | "KDE"
   aerial?: boolean
   still?: boolean
   error?: string
@@ -44,6 +47,7 @@ export type Action =
   | "interval"
   | "login"
   | "aerial"
+  | "syncLock"
   | "retry"
   | "still"
   | "quit"

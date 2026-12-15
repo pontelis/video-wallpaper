@@ -544,3 +544,13 @@ header > button {
 .lock-info svg {
   flex: none;
 }
+
+.lock-help {
+  padding: 0 4px 10px 0;
+  padding-inline-start: 29px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.lock-help:not([role]) {
+  color: #bcbcc7;
+}

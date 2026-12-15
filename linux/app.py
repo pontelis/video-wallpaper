@@ -3,6 +3,7 @@ import json
 import locale
 import os
 import signal
+import subprocess
 from pathlib import Path
 
 import gi
@@ -11,6 +12,7 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
 gi.require_version("WebKit2", "4.1")
 from engine import Player, Playlist, power_pause
+from lockscreen import LockSync, current_backend
 from gi.repository import Gdk, Gio, GLib, Gtk, WebKit2
 
 BASE = Path(__file__).resolve().parent
@@ -28,6 +30,11 @@ class Wallpaper(Gtk.Application):
         self.queue = Playlist(
             Path(GLib.get_user_config_dir()) / "video-wallpaper" / "playlist.json"
         )
+        self.backend = current_backend()
+        self.lock = (
+            LockSync(self.queue.path.parent, self.backend) if self.backend else None
+        )
+        self.lock_error = False
         self.player = Player()
         self.timer = 0
         self.blocked = ""
@@ -147,10 +154,7 @@ class Wallpaper(Gtk.Application):
             reason = self.reason()
             if reason != self.blocked and self.player.process:
                 self.blocked = reason
-                self.player.pending = (
-                    self.queue.paused or bool(reason),
-                    GLib.get_monotonic_time() / 1000000 + 4,
-                )
+                self.player.pause(self.queue.paused or bool(reason))
                 self.publish()
             self.player.sync()
         except RuntimeError as e:
@@ -189,6 +193,13 @@ class Wallpaper(Gtk.Application):
             return
         if kind == "import":
             self.choose()
+        elif kind == "syncLock" and self.backend:
+            self.lock_error = False
+            self.queue.prefs["lockBackend"] = (
+                self.backend if action.get("value") == 1 else ""
+            )
+            if not self.queue.prefs["lockBackend"]:
+                self.update_lock()
         else:
             self.queue.change(kind, action.get("id"), action.get("value", 0))
         if kind == "display":
@@ -197,6 +208,27 @@ class Wallpaper(Gtk.Application):
         if kind == "energy":
             self.saving = power_pause(self.queue.prefs["energy"])
         self.update()
+
+    def update_lock(self):
+        if not self.lock:
+            return
+        selected = (
+            self.queue.current
+            if self.queue.prefs["lockBackend"] == self.backend
+            else None
+        )
+        try:
+            self.lock.update(selected)
+            self.lock_error = False
+        except (
+            ValueError,
+            OSError,
+            RuntimeError,
+            GLib.Error,
+            subprocess.SubprocessError,
+        ):
+            self.lock_error = True
+            self.queue.prefs["lockBackend"] = ""
 
     def advance(self):
         self.timer = 0
@@ -211,7 +243,12 @@ class Wallpaper(Gtk.Application):
         q = self.queue
         self.error = ""
         try:
+            if self.backend and q.prefs["lockBackend"] == self.backend:
+                self.update_lock()
             q.save()
+            # Rotation also drives the lock plugin if the desktop layer is unavailable.
+            if q.seconds and not self.saving and not q.paused and len(q.videos) > 1:
+                self.timer = GLib.timeout_add_seconds(q.seconds, self.advance)
             if q.current:
                 self.blocked = self.reason()
                 self.player.start(
@@ -224,8 +261,6 @@ class Wallpaper(Gtk.Application):
                 self.player.stop()
                 if self.canvas:
                     self.canvas.hide()
-            if q.seconds and not self.saving and not q.paused and len(q.videos) > 1:
-                self.timer = GLib.timeout_add_seconds(q.seconds, self.advance)
         except (RuntimeError, OSError, ValueError) as e:
             if self.canvas:
                 self.canvas.hide()
@@ -246,6 +281,13 @@ class Wallpaper(Gtk.Application):
             "error": self.error,
         }
         state.update(q.prefs, blocked=self.blocked)
+        state.pop("lockBackend", None)
+        if self.backend:
+            state.update(
+                lockBackend=self.backend,
+                syncLock=q.prefs["lockBackend"] == self.backend,
+                lockError=self.lock_error,
+            )
         if self.wayland():
             state.pop("hide", None)
         else:

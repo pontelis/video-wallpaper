@@ -7,9 +7,21 @@ import socket
 import subprocess
 import tempfile
 import time
+from os import fdopen
 from pathlib import Path
 
 PERIODS = (0, 60, 300, 600, 900, 1800, 3600)
+
+
+def save_json(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=path.parent)
+    try:
+        with fdopen(fd, "w") as stream:
+            json.dump(data, stream)
+        Path(tmp).replace(path)
+    finally:
+        Path(tmp).unlink(missing_ok=True)
 
 
 def power_pause(mode, source=Path("/sys/class/power_supply")):
@@ -41,6 +53,7 @@ class Playlist:
             language="system",
             shuffle=False,
             display="auto",
+            lockBackend="",
         )
         try:
             config = json.loads(self.path.read_text())
@@ -67,16 +80,13 @@ class Playlist:
         return self.videos[self.index] if self.videos else None
 
     def save(self):
-        self.path.parent.mkdir(parents=True, exist_ok=True)
         data = {
             **self.prefs,
             "files": self.videos,
             "selected": self.current,
             "seconds": self.seconds,
         }
-        tmp = self.path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(data))
-        tmp.replace(self.path)
+        save_json(self.path, data)
 
     def add(self, names):
         start = len(self.videos)
@@ -177,6 +187,9 @@ class Player:
                 cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL
             )
             self.file = (path, wid, fit)
+        self.pause(paused)
+
+    def pause(self, paused):
         self.pending = (paused, time.monotonic() + 4)
         self.sync()
 

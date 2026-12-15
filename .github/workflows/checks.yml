@@ -66,3 +66,14 @@ jobs:
           sudo apt-get install -y --no-install-recommends python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1 mpv xvfb xauth ffmpeg dbus-daemon
           cd linux
           dbus-run-session -- xvfb-run -a bash smoke.sh
+
+  linux-lock-settings:
+    runs-on: ubuntu-24.04
+    container: debian:trixie-slim
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check GNOME and KDE configuration in isolation
+        run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends python3-gi libglib2.0-bin libkf6config-bin
+          python3 linux/check_plugins.py
