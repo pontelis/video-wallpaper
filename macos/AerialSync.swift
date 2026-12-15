@@ -28,6 +28,16 @@ private func reloadWallpaper() throws {
   }
 }
 
+// Stay in the calling task so cancellation reaches catalogue writes. Once the
+// index has committed, always finish its refresh, even if the selection changed.
+private func installAerial(
+  _ store: AerialStore, asset: AerialAsset, files: URL, title: String, retry: Bool
+) async throws {
+  if try store.apply(asset, files: files, label: title) || retry {
+    do { try reloadWallpaper() } catch { throw AerialFailure.refresh }
+  }
+}
+
 @MainActor
 final class AerialSync {
   private let cache = AerialCache(root: support.appendingPathComponent("Aerials"))
@@ -123,22 +133,20 @@ final class AerialSync {
           self.desired?.id == target.id
         else { return }
         self.applying = true
+        do {
+          try await installAerial(
+            self.store, asset: info, files: self.cache.folder(target.id), title: target.title,
+            retry: self.reloadPending)
+          self.activeID = self.enabled ? target.id : nil
+          self.reloadPending = false
+        } catch is CancellationError {
+          // A new selection, suspension, or opt-out superseded this update.
+        } catch {
+          if case AerialFailure.refresh = error { self.reloadPending = true }
+          self.syncError = self.enabled && self.desired?.id == target.id
+        }
         self.pendingID = nil
-        let store = self.store
-        let files = self.cache.folder(target.id)
-        let retry = self.reloadPending
-        let result = await Task.detached(priority: .utility) { () -> String in
-          do {
-            if try store.apply(info, files: files, label: target.title) || retry {
-              do { try reloadWallpaper() } catch { return "reload" }
-            }
-            return "ok"
-          } catch { return "failed" }
-        }.value
         self.applying = false
-        self.reloadPending = result == "reload"
-        self.activeID = result == "ok" && self.enabled ? target.id : nil
-        self.syncError = self.enabled && self.desired?.id == target.id && result != "ok"
         self.changed()
         self.advance()
       }

@@ -84,31 +84,34 @@ final class Wallpaper: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindow
   private var locked = false
   private var covered = false
   private var paused = false
-  private var media = readLibrary()
+  private var media = [Media]()
+  private var libraryReadOnly = false
   private var interval: TimeInterval = 300
   private var rotating: Bool { interval > 0 }
   private var still = false
   private lazy var aerial = AerialSync { [weak self] in self?.publish() }
   private func syncLock() {
-    aerial.update(media,index:index,suspended:locked || asleep || inactive || blocked=="saving" || blocked=="appPause")
+    aerial.update(
+      media, index: index,
+      suspended: locked || asleep || inactive || blocked == "saving" || blocked == "appPause")
   }
-  private func setAerial(_ enabled:Bool) {
-    guard AerialCache.supported, let panel else {return}
+  private func setAerial(_ enabled: Bool) {
+    guard AerialCache.supported, let panel else { return }
     if !enabled {
       aerial.setEnabled(false)
       publish()
       return
     }
-    let alert=NSAlert()
-    alert.messageText=translated("syncLock")
-    alert.informativeText=translated("syncWarning")
-    alert.addButton(withTitle:translated("cancel"))
-    alert.addButton(withTitle:translated("syncLock"))
-    alert.beginSheetModal(for:panel) { [weak self] response in
-      guard let self else {return}
+    let alert = NSAlert()
+    alert.messageText = translated("syncLock")
+    alert.informativeText = translated("syncWarning")
+    alert.addButton(withTitle: translated("cancel"))
+    alert.addButton(withTitle: translated("syncLock"))
+    alert.beginSheetModal(for: panel) { [weak self] response in
+      guard let self else { return }
       if response == .alertSecondButtonReturn {
-        self.still=false
-        self.prefs.set(false,forKey:"matchBackground")
+        self.still = false
+        self.prefs.set(false, forKey: "matchBackground")
         self.aerial.setEnabled(true)
         self.syncLock()
       }
@@ -178,12 +181,24 @@ final class Wallpaper: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindow
       "period": prefs.bool(forKey: "keepSingleVideo") ? 0 : 300, "matchBackground": false,
       "energy": 1, "hide": true, "language": "system", "display": "auto",
     ])
+    do {
+      let library = try readLibrary(
+        selectedID: prefs.string(forKey: "clipID"), legacyIndex: prefs.integer(forKey: "clipIndex"))
+      media = library.items
+      if let restored = library.index {
+        index = restored
+      } else if !media.isEmpty {
+        // An unrelated fallback clip must not become the system wallpaper.
+        if aerial.enabled { aerial.setEnabled(false) }
+        prefs.set(false, forKey: "matchBackground")
+      }
+    } catch {
+      libraryReadOnly = true
+      failure = "save"
+    }
     let seconds = prefs.integer(forKey: "period")
     if periods.contains(seconds) { interval = Double(seconds) }
     still = !aerial.enabled && prefs.bool(forKey: "matchBackground")
-    if media.indices.contains(prefs.integer(forKey: "clipIndex")) {
-      index = prefs.integer(forKey: "clipIndex")
-    }
     powerPoll = Timer.scheduledTimer(withTimeInterval: 12, repeats: true) { [weak self] _ in
       self?.refreshPower()
     }
@@ -356,24 +371,26 @@ final class Wallpaper: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindow
   private func select(_ number: Int) {
     guard media.indices.contains(number) else { return }
     defer { publish() }
+    let url = media[number].video
+    guard fm.fileExists(atPath: url.path), let root = desktop.contentView?.layer else {
+      failure = "fail"
+      return
+    }
     index = number
-    syncLock()
     if !desktop.isVisible && visibleDisplay { desktop.orderFrontRegardless() }
     scheduleNext()
     loading?.remove()
     loading = nil
     failure = nil
+    // A quick A → B → A selection may reuse A's visible layer. Persist
+    // A before returning so the backdrop and next launch match the panel.
+    prefs.set(media[index].id, forKey: "clipID")
+    prefs.set(index, forKey: "clipIndex")
+    if still { setBackdrop() }
     if current?.index == number {
       applyPlayback()
       return
     }
-    let url = media[index].video
-    guard fm.fileExists(atPath: url.path), let root = desktop.contentView?.layer else {
-      failure = "fail"
-      return
-    }
-    if still { setBackdrop() }
-    prefs.set(index, forKey: "clipIndex")
     let next = Clip(number, url: url)
     loading = next
     applyGravity()
@@ -568,7 +585,7 @@ final class Wallpaper: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindow
         "id": item.id, "title": item.title, "src": item.video.absoluteString,
         "poster": item.still.absoluteString,
       ]
-      if aerial.enabled {entry["lock"]=aerial.state(item.id)}
+      if aerial.enabled { entry["lock"] = aerial.state(item.id) }
       return entry
     }
     let state: [String: Any] = [
@@ -577,7 +594,7 @@ final class Wallpaper: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindow
       "error": failure ?? "", "busy": busy, "still": still, "login": login.status == .enabled,
     ]
     var payload = state
-    if AerialCache.supported {payload["aerial"]=aerial.enabled}
+    if AerialCache.supported { payload["aerial"] = aerial.enabled }
     payload["displays"] = NSScreen.screens.map { ["id": $0.screenID, "name": $0.localizedName] }
     payload["display"] = prefs.string(forKey: "display")
     payload["apps"] = appRules.map { ["id": $0.key, "name": $0.value] }.sorted {
@@ -659,11 +676,14 @@ final class Wallpaper: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindow
       if let found = media.firstIndex(where: { $0.id == id }) { remove(found) }
     case "interval": setInterval(n)
     case "login": if (login.status == .enabled) != (n == 1) { toggleLogin() }
-    case "aerial":setAerial(n==1)
+    case "aerial": setAerial(n == 1)
     case "retry":
-      if let id, media.contains(where:{$0.id==id}) { aerial.retry(id); publish() }
+      if let id, media.contains(where: { $0.id == id }) {
+        aerial.retry(id)
+        publish()
+      }
     case "still":
-      guard !aerial.enabled else {return}
+      guard !aerial.enabled else { return }
       if n == 1 && !still, let panel {
         let alert = NSAlert()
         alert.messageText = translated("still")
@@ -686,6 +706,11 @@ final class Wallpaper: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindow
   }
   private func addVideos() {
     guard let panel, !busy else { return }
+    guard !libraryReadOnly else {
+      failure = "save"
+      publish()
+      return
+    }
     let picker = NSOpenPanel()
     picker.allowedContentTypes = [.mpeg4Movie, .quickTimeMovie, UTType(filenameExtension: "m4v")!]
     picker.allowsMultipleSelection = true
@@ -710,7 +735,14 @@ final class Wallpaper: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindow
               self.select(first)
             }
             if added.count != urls.count { self.failure = "fail" }
-          } catch { self.failure = "save" }
+          } catch {
+            // Nothing was committed. Only remove this batch's private copies.
+            for item in added {
+              try? fm.removeItem(at: item.video)
+              try? fm.removeItem(at: item.still)
+            }
+            self.failure = "save"
+          }
           self.publish()
         }
       }
@@ -735,6 +767,8 @@ final class Wallpaper: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindow
     if media.isEmpty {
       desktop.orderOut(nil)
       index = 0
+      prefs.removeObject(forKey: "clipID")
+      prefs.removeObject(forKey: "clipIndex")
       syncLock()
       paused = false
       updateIcon()

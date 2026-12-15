@@ -179,6 +179,7 @@ struct AerialStore {
   }
 
   func apply(_ asset: AerialAsset, files: URL, label: String) throws -> Bool {
+    try Task.checkCancellation()
     let id = asset.id.uuidString
     let movie = root.appendingPathComponent("aerials/videos/" + id + ".mov")
     let image = root.appendingPathComponent("aerials/thumbnails/" + id + ".png")
@@ -223,12 +224,14 @@ struct AerialStore {
       }
       guard try readIfPresent(manifest) == oldCatalogue, try Data(contentsOf: index) == oldIndex
       else { throw AerialFailure.changed }
+      try Task.checkCancellation()
       if oldCatalogue != updated {
         try updated.write(to: manifest, options: .atomic)
         wroteManifest = true
       }
       guard try Data(contentsOf: index) == oldIndex, try Data(contentsOf: manifest) == updated
       else { throw AerialFailure.changed }
+      try Task.checkCancellation()
       if selected != oldIndex { try selected.write(to: index, options: .atomic) }
       return true
     } catch {

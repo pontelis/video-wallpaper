@@ -7,9 +7,21 @@ import socket
 import subprocess
 import tempfile
 import time
+from os import fdopen
 from pathlib import Path
 
 PERIODS = (0, 60, 300, 600, 900, 1800, 3600)
+
+
+def save_json(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=path.parent)
+    try:
+        with fdopen(fd, "w") as stream:
+            json.dump(data, stream)
+        Path(tmp).replace(path)
+    finally:
+        Path(tmp).unlink(missing_ok=True)
 
 
 def power_pause(mode, source=Path("/sys/class/power_supply")):
@@ -30,6 +42,7 @@ def power_pause(mode, source=Path("/sys/class/power_supply")):
 class Playlist:
     def __init__(self, path):
         self.path = Path(path)
+        self.read_only = False
         self.videos = []
         self.index = 0
         self.paused = False
@@ -41,42 +54,46 @@ class Playlist:
             language="system",
             shuffle=False,
             display="auto",
+            lockBackend="",
         )
         try:
             config = json.loads(self.path.read_text())
-            if not isinstance(config, dict):
-                return
+            if not isinstance(config, dict) or not isinstance(
+                config.get("files"), list
+            ):
+                raise ValueError("Unrecognized playlist")
             for key, default in self.prefs.items():
                 value = config.get(key)
                 if type(value) is type(default) and (
                     key != "energy" or value in (0, 1, 2)
                 ):
                     self.prefs[key] = value
-            items = config.get("files", [])
-            if isinstance(items, list):
-                self.add([p for p in items if isinstance(p, str)])
+            self.add([p for p in config["files"] if isinstance(p, str)])
             if config.get("seconds") in PERIODS:
                 self.seconds = config["seconds"]
             active = config.get("selected")
             self.index = self.videos.index(active) if active in self.videos else 0
-        except (OSError, ValueError):
+            if active and active not in self.videos:
+                self.prefs["lockBackend"] = ""
+        except FileNotFoundError:
             pass
+        except (OSError, ValueError):
+            self.read_only = True
 
     @property
     def current(self):
         return self.videos[self.index] if self.videos else None
 
     def save(self):
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+        if self.read_only:
+            raise OSError("save")
         data = {
             **self.prefs,
             "files": self.videos,
             "selected": self.current,
             "seconds": self.seconds,
         }
-        tmp = self.path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(data))
-        tmp.replace(self.path)
+        save_json(self.path, data)
 
     def add(self, names):
         start = len(self.videos)
@@ -177,6 +194,9 @@ class Player:
                 cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL
             )
             self.file = (path, wid, fit)
+        self.pause(paused)
+
+    def pause(self, paused):
         self.pending = (paused, time.monotonic() + 4)
         self.sync()
 

@@ -44,14 +44,25 @@ struct Media: Codable {
     return item
   }
 }
-func readLibrary() -> [Media] {
-  guard let data = try? Data(contentsOf: libraryURL),
-    let items = try? JSONDecoder().decode([Media].self, from: data)
-  else { return [] }
-  return items.filter {
-    UUID(uuidString: $0.id) != nil && ["mp4", "m4v", "mov"].contains($0.video.pathExtension)
-      && $0.file == $0.id + "." + $0.video.pathExtension && fm.fileExists(atPath: $0.video.path)
+func readLibrary(
+  from url: URL = libraryURL, selectedID: String? = nil, legacyIndex: Int = 0
+) throws -> (items: [Media], index: Int?) {
+  let data: Data
+  do {
+    data = try Data(contentsOf: url)
+  } catch CocoaError.fileReadNoSuchFile {
+    return ([], nil)
   }
+  let items = try JSONDecoder().decode([Media].self, from: data)
+  // Resolve legacy numeric selections before removing missing files.
+  let id = selectedID ?? (items.indices.contains(legacyIndex) ? items[legacyIndex].id : nil)
+  let directory = url.deletingLastPathComponent().appendingPathComponent("Media")
+  let available = items.filter {
+    UUID(uuidString: $0.id) != nil && ["mp4", "m4v", "mov"].contains($0.video.pathExtension)
+      && $0.file == $0.id + "." + $0.video.pathExtension
+      && fm.fileExists(atPath: directory.appendingPathComponent($0.file).path)
+  }
+  return (available, available.firstIndex { $0.id == id })
 }
 func saveLibrary(_ entries: [Media]) throws {
   try fm.createDirectory(at: mediaDir, withIntermediateDirectories: true)

@@ -74,3 +74,59 @@ func TestShuffle(t *testing.T) {
 		}
 	}
 }
+
+func TestLockIsOptInAndTracksSelectionAcrossMissingFiles(t *testing.T) {
+	dir := t.TempDir()
+	playlist := filepath.Join(dir, "playlist.json")
+	s := readState(playlist)
+	for _, name := range []string{"1.mp4", "a # 你好.mp4", "3.mp4"} {
+		file := filepath.Join(dir, name)
+		if err := os.WriteFile(file, []byte("test"), 0600); err != nil {
+			t.Fatal(err)
+		}
+		s.add([]string{file})
+	}
+	s.Index = 1
+	if s.frameTarget() != "" {
+		t.Fatal("lock sync is opt-in")
+	}
+	s.mutate(Action{Type: "syncLock", Value: 1})
+	if err := saveState(playlist, s); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(filepath.Join(dir, "1.mp4")); err != nil {
+		t.Fatal(err)
+	}
+	reloaded := readState(playlist)
+	if reloaded.frameTarget() != filepath.Join(dir, "a # 你好.mp4") {
+		t.Fatal(reloaded)
+	}
+	reloaded.mutate(Action{Type: "next"})
+	if reloaded.frameTarget() != filepath.Join(dir, "3.mp4") {
+		t.Fatal("wrong lock frame on rotation")
+	}
+	reloaded.mutate(Action{Type: "syncLock", Value: 0})
+	if reloaded.frameTarget() != "" {
+		t.Fatal("disable")
+	}
+	for _, url := range []string{"https://invalid.example/x", "file://remote/other.mp4", "file:relative.mp4", "file:////server/share/test.mp4"} {
+		if localPath(url) != "" {
+			t.Fatalf("expected to reject %v", url)
+		}
+	}
+}
+
+func TestPreserveUnreadablePlaylist(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "playlist.json")
+	for _, invalid := range []string{"{", "null", "{}", `{"items":null}`} {
+		if err := os.WriteFile(path, []byte(invalid), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if saveState(path, readState(path)) == nil {
+			t.Fatal("overwrote invalid file")
+		}
+		if data, err := os.ReadFile(path); err != nil || string(data) != invalid {
+			t.Fatal("data lost")
+		}
+	}
+}

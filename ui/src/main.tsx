@@ -187,6 +187,44 @@ function Toggle({
     </div>
   )
 }
+function LockSettings({ state, t }: { state: State; t: Texts }) {
+  if (state.aerial !== undefined) {
+    return (
+      <Toggle
+        name="aerial"
+        label={t.syncLock + " · Aerial"}
+        checked={state.aerial}
+        icon={<LockKeyhole />}
+      />
+    )
+  }
+  if (state.syncLock === undefined) return null
+  const plugin =
+    state.lockBackend === "GNOME"
+      ? "Live Lock Screen"
+      : state.lockBackend === "KDE"
+        ? "Smart Video Wallpaper Reborn"
+        : ""
+  return (
+    <>
+      <Toggle
+        name="syncLock"
+        label={plugin ? t.syncLock : t.lockFrame}
+        checked={state.syncLock}
+        icon={<LockKeyhole />}
+      />
+      <p className="lock-help">
+        {plugin && <bdi>{plugin} · </bdi>}
+        {t.lockNotice}
+      </p>
+      {state.lockError && (
+        <p role="alert" className="lock-help text-red-300">
+          {t.lockFailed}
+        </p>
+      )}
+    </>
+  )
+}
 function App() {
   const [s, set] = useState<State>()
   const [settings, configure] = useState(false)
@@ -252,6 +290,12 @@ function App() {
           {s.busy ? t.adding : t.add}
         </Button>
       </header>
+      {s.lockError && !settings && (
+        <div className="error" role="alert">
+          <LockKeyhole size={15} />
+          {t.lockFailed}
+        </div>
+      )}
       {err && (
         <div className="error" role="alert">
           <CircleAlert size={15} />
@@ -492,14 +536,7 @@ function App() {
                 icon={<EyeOff />}
               />
             )}
-            {s.aerial !== undefined && (
-              <Toggle
-                name="aerial"
-                label={t.syncLock + " · Aerial"}
-                checked={s.aerial}
-                icon={<LockKeyhole />}
-              />
-            )}
+            <LockSettings state={s} t={t} />
             {s.still !== undefined && !s.aerial && (
               <Toggle
                 name="still"

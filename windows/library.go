@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"math/rand/v2"
 	"net/url"
 	"os"
@@ -15,20 +16,23 @@ type Video struct {
 	Src   string `json:"src"`
 }
 type State struct {
-	Language string    `json:"language"`
-	Energy   int       `json:"energy"`
-	Hide     bool      `json:"hide"`
-	Shuffle  bool      `json:"shuffle"`
-	Fit      bool      `json:"fit"`
-	Display  string    `json:"display"`
-	Displays []Display `json:"displays"`
-	Blocked  string    `json:"blocked"`
-	Items    []Video   `json:"items"`
-	Index    int       `json:"index"`
-	Seconds  int       `json:"seconds"`
-	Paused   bool      `json:"paused"`
-	System   string    `json:"system"`
-	Error    string    `json:"error,omitempty"`
+	readOnly  bool
+	SyncLock  bool      `json:"syncLock"`
+	LockError bool      `json:"lockError,omitempty"`
+	Language  string    `json:"language"`
+	Energy    int       `json:"energy"`
+	Hide      bool      `json:"hide"`
+	Shuffle   bool      `json:"shuffle"`
+	Fit       bool      `json:"fit"`
+	Display   string    `json:"display"`
+	Displays  []Display `json:"displays"`
+	Blocked   string    `json:"blocked"`
+	Items     []Video   `json:"items"`
+	Index     int       `json:"index"`
+	Seconds   int       `json:"seconds"`
+	Paused    bool      `json:"paused"`
+	System    string    `json:"system"`
+	Error     string    `json:"error,omitempty"`
 }
 type Action struct {
 	Type  string
@@ -69,6 +73,8 @@ func (s *State) add(paths []string) {
 func (s *State) mutate(a Action) {
 	n := len(s.Items)
 	switch a.Type {
+	case "syncLock":
+		s.SyncLock = a.Value == 1
 	case "energy":
 		if a.Value >= 0 && a.Value <= 2 {
 			s.Energy = a.Value
@@ -130,28 +136,80 @@ func (s *State) mutate(a Action) {
 		}
 	}
 }
+func localPath(src string) string {
+	u, err := url.Parse(src)
+	if err != nil || u.Scheme != "file" || u.Host != "" || u.User != nil || !strings.HasPrefix(u.Path, "/") {
+		return ""
+	}
+	path := u.Path
+	if filepath.Separator == '\\' {
+		path = strings.TrimPrefix(path, "/")
+	}
+	path = filepath.FromSlash(path)
+	if !filepath.IsAbs(path) || strings.HasPrefix(path, `\\`) || strings.HasPrefix(path, "//") {
+		return ""
+	}
+	return path
+}
+
 func readState(p string) State {
 	s := State{Hide: true, Energy: 1, Display: "auto", Language: "system", System: "Windows", Seconds: 300, Items: []Video{}}
 	b, err := os.ReadFile(p)
-	if err != nil {
+	if errors.Is(err, os.ErrNotExist) {
 		return s
 	}
 	stored := s
-	if json.Unmarshal(b, &stored) != nil {
+	stored.Items = nil
+	if err != nil || json.Unmarshal(b, &stored) != nil || stored.Items == nil {
+		s.readOnly = true
 		return s
 	}
 	s.mutate(Action{Type: "interval", Value: stored.Seconds})
 	s.Language, s.Shuffle, s.Fit, s.Hide, s.Display = stored.Language, stored.Shuffle, stored.Fit, stored.Hide, stored.Display
 	s.mutate(Action{Type: "energy", Value: stored.Energy})
-	for _, v := range stored.Items {
-		u, err := url.Parse(v.Src)
-		if err != nil || u.Scheme != "file" || u.Host != "" {
+	s.SyncLock = stored.SyncLock && len(stored.Items) == 0
+	for i, v := range stored.Items {
+		path := localPath(v.Src)
+		if path == "" {
 			continue
 		}
-		s.add([]string{filepath.FromSlash(strings.TrimPrefix(u.Path, "/"))})
-	}
-	if stored.Index >= 0 && stored.Index < len(s.Items) {
-		s.Index = stored.Index
+		s.add([]string{path})
+		// Removing an unavailable earlier item must not move the active clip.
+		if i == stored.Index {
+			for j, item := range s.Items {
+				if strings.EqualFold(item.Src, v.Src) {
+					s.Index = j
+					s.SyncLock = stored.SyncLock
+					break
+				}
+			}
+		}
 	}
 	return s
+}
+
+// A failed write must leave the old playlist intact.
+func saveState(path string, s State) error {
+	if s.readOnly {
+		return errors.New("preserving unreadable playlist")
+	}
+	s.Error, s.Blocked, s.Displays, s.LockError = "", "", nil, false
+	data, err := json.Marshal(s)
+	if err != nil {
+		return err
+	}
+	tmp, err := os.CreateTemp(filepath.Dir(path), ".playlist-*")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(tmp.Name())
+	_, err = tmp.Write(data)
+	closeErr := tmp.Close()
+	if err != nil {
+		return err
+	}
+	if closeErr != nil {
+		return closeErr
+	}
+	return os.Rename(tmp.Name(), path)
 }

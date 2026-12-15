@@ -53,7 +53,10 @@
     "lockReady": "Ready",
     "waiting": "Queued",
     "retry": "Retry",
-    "syncWarning": "Aerial creates 80-second copies, updates the macOS wallpaper catalogue and changes all Spaces and displays. It saves backups and restarts wallpaper services. Turning sync off keeps the last wallpaper. System updates may reset it."
+    "syncWarning": "Aerial creates 80-second copies, updates the macOS wallpaper catalogue and changes all Spaces and displays. It saves backups and restarts wallpaper services. Turning sync off keeps the last wallpaper. System updates may reset it.",
+    "lockFrame": "Use a still frame on the lock screen",
+    "lockNotice": "Visible to anyone before unlocking.",
+    "lockFailed": "Could not sync the lock screen. Check the settings."
   },
   "ru": {
     "name": "Русский",
@@ -109,7 +112,10 @@
     "lockReady": "Готово",
     "waiting": "В очереди",
     "retry": "Повторить",
-    "syncWarning": "Aerial создаёт 80-секундные копии, обновляет каталог macOS и меняет обои во всех пространствах и на всех мониторах. Приложение сохранит резервные копии и перезапустит службы обоев. При отключении останется последний фон. Обновление macOS может сбросить настройку."
+    "syncWarning": "Aerial создаёт 80-секундные копии, обновляет каталог macOS и меняет обои во всех пространствах и на всех мониторах. Приложение сохранит резервные копии и перезапустит службы обоев. При отключении останется последний фон. Обновление macOS может сбросить настройку.",
+    "lockFrame": "Кадр из видео на экране блокировки",
+    "lockNotice": "Фон виден всем до разблокировки.",
+    "lockFailed": "Не удалось обновить экран блокировки. Проверь настройки."
   },
   "uz": {
     "name": "O‘zbekcha",
@@ -165,7 +171,10 @@
     "lockReady": "Tayyor",
     "waiting": "Navbatda",
     "retry": "Qayta urinish",
-    "syncWarning": "Aerial 80 soniyali nusxalar yaratadi, macOS katalogini yangilaydi va barcha ish maydonlari va ekranlar fonini o‘zgartiradi. Zaxira nusxalar saqlanadi va fon xizmatlari qayta ishga tushadi. O‘chirsangiz, oxirgi fon qoladi. Tizim yangilanishi sozlamani tiklashi mumkin."
+    "syncWarning": "Aerial 80 soniyali nusxalar yaratadi, macOS katalogini yangilaydi va barcha ish maydonlari va ekranlar fonini o‘zgartiradi. Zaxira nusxalar saqlanadi va fon xizmatlari qayta ishga tushadi. O‘chirsangiz, oxirgi fon qoladi. Tizim yangilanishi sozlamani tiklashi mumkin.",
+    "lockFrame": "Qulf ekranida videodan olingan kadr",
+    "lockNotice": "Qulf ochilguncha fon hammaga ko‘rinadi.",
+    "lockFailed": "Qulf ekrani yangilanmadi. Sozlamalarni tekshiring."
   },
   "es": {
     "name": "Español",
@@ -221,7 +230,10 @@
     "lockReady": "Listo",
     "waiting": "En cola",
     "retry": "Reintentar",
-    "syncWarning": "Aerial crea copias de 80 segundos, actualiza el catálogo de macOS y cambia el fondo de todos los espacios y monitores. Guarda copias de seguridad y reinicia los servicios de fondo. Al desactivarlo se mantiene el último fondo. Una actualización de macOS puede restablecerlo."
+    "syncWarning": "Aerial crea copias de 80 segundos, actualiza el catálogo de macOS y cambia el fondo de todos los espacios y monitores. Guarda copias de seguridad y reinicia los servicios de fondo. Al desactivarlo se mantiene el último fondo. Una actualización de macOS puede restablecerlo.",
+    "lockFrame": "Usar un fotograma en la pantalla de bloqueo",
+    "lockNotice": "Visible para cualquiera antes de desbloquear.",
+    "lockFailed": "No se pudo sincronizar la pantalla de bloqueo. Revisa los ajustes."
   },
   "fr": {
     "name": "Français",
@@ -277,7 +289,10 @@
     "lockReady": "Prêt",
     "waiting": "En attente",
     "retry": "Réessayer",
-    "syncWarning": "Aerial crée des copies de 80 secondes, actualise le catalogue macOS et change le fond de tous les espaces et écrans. Il effectue des sauvegardes et relance les services de fond d’écran. Le dernier fond reste après désactivation. Une mise à jour de macOS peut le réinitialiser."
+    "syncWarning": "Aerial crée des copies de 80 secondes, actualise le catalogue macOS et change le fond de tous les espaces et écrans. Il effectue des sauvegardes et relance les services de fond d’écran. Le dernier fond reste après désactivation. Une mise à jour de macOS peut le réinitialiser.",
+    "lockFrame": "Image fixe sur l’écran verrouillé",
+    "lockNotice": "Visible par tous avant le déverrouillage.",
+    "lockFailed": "Échec de la synchronisation de l’écran verrouillé. Vérifiez les réglages."
   },
   "de": {
     "name": "Deutsch",
@@ -333,7 +348,10 @@
     "lockReady": "Bereit",
     "waiting": "Wartet",
     "retry": "Erneut versuchen",
-    "syncWarning": "Aerial erstellt Kopien von 80 Sekunden, aktualisiert den macOS-Katalog und ändert das Hintergrundbild für alle Spaces und Bildschirme. Es legt Sicherungen an und startet die Hintergrundbilddienste neu. Beim Ausschalten bleibt das letzte Bild erhalten. Systemupdates können es zurücksetzen."
+    "syncWarning": "Aerial erstellt Kopien von 80 Sekunden, aktualisiert den macOS-Katalog und ändert das Hintergrundbild für alle Spaces und Bildschirme. Es legt Sicherungen an und startet die Hintergrundbilddienste neu. Beim Ausschalten bleibt das letzte Bild erhalten. Systemupdates können es zurücksetzen.",
+    "lockFrame": "Standbild auf dem Sperrbildschirm",
+    "lockNotice": "Vor dem Entsperren für alle sichtbar.",
+    "lockFailed": "Sperrbildschirm konnte nicht synchronisiert werden. Einstellungen prüfen."
   },
   "it": {
     "name": "Italiano",
@@ -389,7 +407,10 @@
     "lockReady": "Pronto",
     "waiting": "In coda",
     "retry": "Riprova",
-    "syncWarning": "Aerial crea copie di 80 secondi, aggiorna il catalogo macOS e cambia lo sfondo di tutti gli spazi e schermi. Salva copie di sicurezza e riavvia i servizi dello sfondo. Se disattivato mantiene l’ultimo sfondo. Gli aggiornamenti di macOS potrebbero ripristinare le impostazioni."
+    "syncWarning": "Aerial crea copie di 80 secondi, aggiorna il catalogo macOS e cambia lo sfondo di tutti gli spazi e schermi. Salva copie di sicurezza e riavvia i servizi dello sfondo. Se disattivato mantiene l’ultimo sfondo. Gli aggiornamenti di macOS potrebbero ripristinare le impostazioni.",
+    "lockFrame": "Fotogramma sulla schermata di blocco",
+    "lockNotice": "Visibile a tutti prima dello sblocco.",
+    "lockFailed": "Sincronizzazione della schermata di blocco non riuscita. Controlla le impostazioni."
   },
   "pt": {
     "name": "Português (Brasil)",
@@ -445,7 +466,10 @@
     "lockReady": "Pronto",
     "waiting": "Na fila",
     "retry": "Tentar de novo",
-    "syncWarning": "O Aerial cria cópias de 80 segundos, atualiza o catálogo do macOS e altera o papel de parede de todos os espaços e monitores. Salva backups e reinicia os serviços do papel de parede. Ao desativar, o último fundo permanece. Atualizações do macOS podem redefini-lo."
+    "syncWarning": "O Aerial cria cópias de 80 segundos, atualiza o catálogo do macOS e altera o papel de parede de todos os espaços e monitores. Salva backups e reinicia os serviços do papel de parede. Ao desativar, o último fundo permanece. Atualizações do macOS podem redefini-lo.",
+    "lockFrame": "Usar um quadro na tela bloqueada",
+    "lockNotice": "Visível para qualquer pessoa antes do desbloqueio.",
+    "lockFailed": "Não foi possível sincronizar a tela bloqueada. Verifique os ajustes."
   },
   "zh": {
     "name": "简体中文",
@@ -501,7 +525,10 @@
     "lockReady": "就绪",
     "waiting": "排队中",
     "retry": "重试",
-    "syncWarning": "Aerial 会生成 80 秒的副本，更新 macOS 墙纸目录并更改所有空间和显示器的墙纸。应用会保存备份并重启墙纸服务。关闭同步后将保留最后一张墙纸。系统更新可能会重置此设置。"
+    "syncWarning": "Aerial 会生成 80 秒的副本，更新 macOS 墙纸目录并更改所有空间和显示器的墙纸。应用会保存备份并重启墙纸服务。关闭同步后将保留最后一张墙纸。系统更新可能会重置此设置。",
+    "lockFrame": "锁屏使用视频静帧",
+    "lockNotice": "解锁前任何人都能看到。",
+    "lockFailed": "锁屏同步失败，请检查设置。"
   },
   "ja": {
     "name": "日本語",
@@ -557,7 +584,10 @@
     "lockReady": "準備完了",
     "waiting": "待機中",
     "retry": "再試行",
-    "syncWarning": "Aerial は80秒のコピーを作成し、macOS の壁紙カタログを更新して、すべての操作スペースとディスプレイの壁紙を変更します。バックアップを保存し、壁紙サービスを再起動します。同期をオフにしても最後の壁紙が残ります。システムの更新で設定がリセットされる場合があります。"
+    "syncWarning": "Aerial は80秒のコピーを作成し、macOS の壁紙カタログを更新して、すべての操作スペースとディスプレイの壁紙を変更します。バックアップを保存し、壁紙サービスを再起動します。同期をオフにしても最後の壁紙が残ります。システムの更新で設定がリセットされる場合があります。",
+    "lockFrame": "ロック画面に静止画を使う",
+    "lockNotice": "ロック解除前に誰でも見ることができます。",
+    "lockFailed": "ロック画面を同期できませんでした。設定を確認してください。"
   },
   "ko": {
     "name": "한국어",
@@ -613,7 +643,10 @@
     "lockReady": "준비됨",
     "waiting": "대기 중",
     "retry": "다시 시도",
-    "syncWarning": "Aerial은 80초 분량의 사본을 만들고 macOS 배경화면 목록을 업데이트하며 모든 공간과 디스플레이의 배경화면을 바꿉니다. 백업을 저장하고 배경화면 서비스를 다시 시작합니다. 동기화를 끄면 마지막 배경화면이 유지됩니다. 시스템 업데이트 시 설정이 초기화될 수 있습니다."
+    "syncWarning": "Aerial은 80초 분량의 사본을 만들고 macOS 배경화면 목록을 업데이트하며 모든 공간과 디스플레이의 배경화면을 바꿉니다. 백업을 저장하고 배경화면 서비스를 다시 시작합니다. 동기화를 끄면 마지막 배경화면이 유지됩니다. 시스템 업데이트 시 설정이 초기화될 수 있습니다.",
+    "lockFrame": "잠금 화면에 정지 이미지 사용",
+    "lockNotice": "잠금을 해제하기 전에 누구나 볼 수 있습니다.",
+    "lockFailed": "잠금 화면 동기화에 실패했습니다. 설정을 확인하세요."
   },
   "tr": {
     "name": "Türkçe",
@@ -669,7 +702,10 @@
     "lockReady": "Hazır",
     "waiting": "Sırada",
     "retry": "Yeniden dene",
-    "syncWarning": "Aerial 80 saniyelik kopyalar oluşturur, macOS kataloğunu günceller ve tüm alanların ve ekranların duvar kâğıdını değiştirir. Yedek alır ve duvar kâğıdı hizmetlerini yeniden başlatır. Kapatınca son duvar kâğıdı kalır. Sistem güncellemeleri ayarı sıfırlayabilir."
+    "syncWarning": "Aerial 80 saniyelik kopyalar oluşturur, macOS kataloğunu günceller ve tüm alanların ve ekranların duvar kâğıdını değiştirir. Yedek alır ve duvar kâğıdı hizmetlerini yeniden başlatır. Kapatınca son duvar kâğıdı kalır. Sistem güncellemeleri ayarı sıfırlayabilir.",
+    "lockFrame": "Kilit ekranında sabit kare kullan",
+    "lockNotice": "Kilit açılmadan önce herkes görebilir.",
+    "lockFailed": "Kilit ekranı eşitlenemedi. Ayarları kontrol edin."
   },
   "pl": {
     "name": "Polski",
@@ -725,7 +761,10 @@
     "lockReady": "Gotowe",
     "waiting": "W kolejce",
     "retry": "Ponów",
-    "syncWarning": "Aerial tworzy kopie o długości 80 sekund, aktualizuje katalog macOS i zmienia tapetę we wszystkich przestrzeniach i na wszystkich ekranach. Zapisuje kopie zapasowe i ponownie uruchamia usługi tapety. Po wyłączeniu zostaje ostatnia tapeta. Aktualizacja systemu może ją zresetować."
+    "syncWarning": "Aerial tworzy kopie o długości 80 sekund, aktualizuje katalog macOS i zmienia tapetę we wszystkich przestrzeniach i na wszystkich ekranach. Zapisuje kopie zapasowe i ponownie uruchamia usługi tapety. Po wyłączeniu zostaje ostatnia tapeta. Aktualizacja systemu może ją zresetować.",
+    "lockFrame": "Użyj kadru na ekranie blokady",
+    "lockNotice": "Widoczne dla każdego przed odblokowaniem.",
+    "lockFailed": "Nie udało się zsynchronizować ekranu blokady. Sprawdź ustawienia."
   },
   "uk": {
     "name": "Українська",
@@ -781,7 +820,10 @@
     "lockReady": "Готово",
     "waiting": "У черзі",
     "retry": "Повторити",
-    "syncWarning": "Aerial створює 80-секундні копії, оновлює каталог macOS і змінює шпалери в усіх просторах і на всіх екранах. Програма зберігає резервні копії та перезапускає служби шпалер. Після вимкнення залишаться останні шпалери. Оновлення системи може скинути налаштування."
+    "syncWarning": "Aerial створює 80-секундні копії, оновлює каталог macOS і змінює шпалери в усіх просторах і на всіх екранах. Програма зберігає резервні копії та перезапускає служби шпалер. Після вимкнення залишаться останні шпалери. Оновлення системи може скинути налаштування.",
+    "lockFrame": "Кадр із відео на екрані блокування",
+    "lockNotice": "До розблокування фон видно всім.",
+    "lockFailed": "Не вдалося оновити екран блокування. Перевірте налаштування."
   },
   "nl": {
     "name": "Nederlands",
@@ -837,7 +879,10 @@
     "lockReady": "Gereed",
     "waiting": "In wachtrij",
     "retry": "Opnieuw",
-    "syncWarning": "Aerial maakt kopieën van 80 seconden, werkt de macOS-catalogus bij en wijzigt de achtergrond van alle Spaces en schermen. Er worden reservekopieën gemaakt en de achtergrondvoorzieningen herstart. Na uitschakelen blijft de laatste achtergrond staan. Systeemupdates kunnen de instelling terugzetten."
+    "syncWarning": "Aerial maakt kopieën van 80 seconden, werkt de macOS-catalogus bij en wijzigt de achtergrond van alle Spaces en schermen. Er worden reservekopieën gemaakt en de achtergrondvoorzieningen herstart. Na uitschakelen blijft de laatste achtergrond staan. Systeemupdates kunnen de instelling terugzetten.",
+    "lockFrame": "Stilstaand beeld op toegangsscherm",
+    "lockNotice": "Voor iedereen zichtbaar vóór ontgrendeling.",
+    "lockFailed": "Synchronisatie van het toegangsscherm mislukt. Controleer de instellingen."
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -893,7 +938,10 @@
     "lockReady": "Siap",
     "waiting": "Dalam antrean",
     "retry": "Coba lagi",
-    "syncWarning": "Aerial membuat salinan 80 detik, memperbarui katalog macOS, dan mengubah wallpaper di semua ruang dan layar. Cadangan disimpan dan layanan wallpaper dimulai ulang. Jika dinonaktifkan, wallpaper terakhir tetap dipakai. Pembaruan sistem dapat mengatur ulang pilihan ini."
+    "syncWarning": "Aerial membuat salinan 80 detik, memperbarui katalog macOS, dan mengubah wallpaper di semua ruang dan layar. Cadangan disimpan dan layanan wallpaper dimulai ulang. Jika dinonaktifkan, wallpaper terakhir tetap dipakai. Pembaruan sistem dapat mengatur ulang pilihan ini.",
+    "lockFrame": "Gunakan bingkai diam di layar kunci",
+    "lockNotice": "Terlihat oleh siapa saja sebelum kunci dibuka.",
+    "lockFailed": "Gagal menyinkronkan layar kunci. Periksa pengaturan."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -949,7 +997,10 @@
     "lockReady": "Sẵn sàng",
     "waiting": "Đang chờ",
     "retry": "Thử lại",
-    "syncWarning": "Aerial tạo bản sao dài 80 giây, cập nhật danh mục macOS và đổi hình nền trên mọi không gian và màn hình. Ứng dụng lưu bản sao lưu rồi khởi động lại dịch vụ hình nền. Khi tắt, hình nền cuối cùng vẫn được giữ. Bản cập nhật hệ thống có thể đặt lại tùy chọn này."
+    "syncWarning": "Aerial tạo bản sao dài 80 giây, cập nhật danh mục macOS và đổi hình nền trên mọi không gian và màn hình. Ứng dụng lưu bản sao lưu rồi khởi động lại dịch vụ hình nền. Khi tắt, hình nền cuối cùng vẫn được giữ. Bản cập nhật hệ thống có thể đặt lại tùy chọn này.",
+    "lockFrame": "Dùng khung hình tĩnh trên màn hình khóa",
+    "lockNotice": "Mọi người đều có thể xem trước khi mở khóa.",
+    "lockFailed": "Không thể đồng bộ màn hình khóa. Hãy kiểm tra cài đặt."
   },
   "ar": {
     "name": "العربية",
@@ -1005,7 +1056,10 @@
     "lockReady": "جاهز",
     "waiting": "في الانتظار",
     "retry": "إعادة المحاولة",
-    "syncWarning": "ينشئ Aerial نسخًا مدتها 80 ثانية ويحدّث كتالوج macOS ويغيّر الخلفية في كل المساحات والشاشات. يحفظ نسخًا احتياطية ويعيد تشغيل خدمات الخلفية. تبقى آخر خلفية عند إيقاف المزامنة. قد تعيد تحديثات النظام ضبط الإعداد."
+    "syncWarning": "ينشئ Aerial نسخًا مدتها 80 ثانية ويحدّث كتالوج macOS ويغيّر الخلفية في كل المساحات والشاشات. يحفظ نسخًا احتياطية ويعيد تشغيل خدمات الخلفية. تبقى آخر خلفية عند إيقاف المزامنة. قد تعيد تحديثات النظام ضبط الإعداد.",
+    "lockFrame": "استخدام إطار ثابت على شاشة القفل",
+    "lockNotice": "يمكن للجميع رؤيته قبل فتح القفل.",
+    "lockFailed": "تعذرت مزامنة شاشة القفل. تحقق من الإعدادات."
   },
   "hi": {
     "name": "हिन्दी",
@@ -1061,7 +1115,10 @@
     "lockReady": "तैयार",
     "waiting": "कतार में",
     "retry": "फिर कोशिश करें",
-    "syncWarning": "Aerial 80 सेकंड की कॉपियाँ बनाता है, macOS कैटलॉग अपडेट करता है और सभी स्पेस और डिस्प्ले के वॉलपेपर बदलता है। ऐप बैकअप लेकर वॉलपेपर सेवाएँ फिर शुरू करता है। सिंक बंद करने पर आखिरी वॉलपेपर रहता है। सिस्टम अपडेट से यह सेटिंग रीसेट हो सकती है।"
+    "syncWarning": "Aerial 80 सेकंड की कॉपियाँ बनाता है, macOS कैटलॉग अपडेट करता है और सभी स्पेस और डिस्प्ले के वॉलपेपर बदलता है। ऐप बैकअप लेकर वॉलपेपर सेवाएँ फिर शुरू करता है। सिंक बंद करने पर आखिरी वॉलपेपर रहता है। सिस्टम अपडेट से यह सेटिंग रीसेट हो सकती है।",
+    "lockFrame": "लॉक स्क्रीन पर स्थिर फ़्रेम लगाएँ",
+    "lockNotice": "अनलॉक करने से पहले कोई भी इसे देख सकता है।",
+    "lockFailed": "लॉक स्क्रीन सिंक नहीं हुई। सेटिंग जाँचें।"
   },
   "th": {
     "name": "ไทย",
@@ -1117,6 +1174,9 @@
     "lockReady": "พร้อม",
     "waiting": "อยู่ในคิว",
     "retry": "ลองอีกครั้ง",
-    "syncWarning": "Aerial สร้างสำเนายาว 80 วินาที อัปเดตแค็ตตาล็อก macOS และเปลี่ยนภาพพื้นหลังของทุกพื้นที่และจอภาพ แอปจะสำรองข้อมูลและเริ่มบริการภาพพื้นหลังใหม่ เมื่อปิดการซิงค์จะคงภาพพื้นหลังล่าสุดไว้ การอัปเดตระบบอาจรีเซ็ตการตั้งค่านี้"
+    "syncWarning": "Aerial สร้างสำเนายาว 80 วินาที อัปเดตแค็ตตาล็อก macOS และเปลี่ยนภาพพื้นหลังของทุกพื้นที่และจอภาพ แอปจะสำรองข้อมูลและเริ่มบริการภาพพื้นหลังใหม่ เมื่อปิดการซิงค์จะคงภาพพื้นหลังล่าสุดไว้ การอัปเดตระบบอาจรีเซ็ตการตั้งค่านี้",
+    "lockFrame": "ใช้ภาพนิ่งบนหน้าจอล็อก",
+    "lockNotice": "ทุกคนมองเห็นได้ก่อนปลดล็อก",
+    "lockFailed": "ซิงค์หน้าจอล็อกไม่ได้ โปรดตรวจสอบการตั้งค่า"
   }
 }

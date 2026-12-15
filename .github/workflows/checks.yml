@@ -8,14 +8,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26, windows-latest, ubuntu-24.04]
+        os: [macos-26-intel, windows-latest, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
     defaults:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
@@ -26,12 +26,12 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           cd macos
-          swiftc Policy.swift tests/main.swift -o "$RUNNER_TEMP/policy"
+          swiftc Policy.swift Environment.swift Library.swift tests/main.swift -o "$RUNNER_TEMP/policy"
           "$RUNNER_TEMP/policy"
           swiftc -swift-version 5 AerialDrop/*.swift AerialCache.swift AerialStore.swift tests/StoreTests.swift -o "$RUNNER_TEMP/store"
           "$RUNNER_TEMP/store"
           bash build.sh
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v6
         if: runner.os == 'Windows'
         with:
           go-version-file: windows/go.mod
@@ -39,6 +39,17 @@ jobs:
       - name: Windows build and policy tests
         if: runner.os == 'Windows'
         run: cd windows && bash build.sh && go test ./... && go vet ./...
+      - name: Extract a Windows lock frame without changing the runner wallpaper
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          python -m pip install --only-binary=:all: imageio-ffmpeg==0.6.0
+          $ffmpeg = python -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())"
+          $env:VW_TEST_VIDEO = Join-Path $env:RUNNER_TEMP "sample #1.mp4"
+          & $ffmpeg -v error -f lavfi -i testsrc2=size=320x180:rate=24 -t 2 -c:v libx264 -pix_fmt yuv420p $env:VW_TEST_VIDEO
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cd windows
+          go test -run TestWindowsFrameExtraction -v
       - name: Linux tests and packages
         if: runner.os == 'Linux'
         run: |
@@ -55,3 +66,14 @@ jobs:
           sudo apt-get install -y --no-install-recommends python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1 mpv xvfb xauth ffmpeg dbus-daemon
           cd linux
           dbus-run-session -- xvfb-run -a bash smoke.sh
+
+  linux-lock-settings:
+    runs-on: ubuntu-24.04
+    container: debian:trixie-slim
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check GNOME and KDE configuration in isolation
+        run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends python3-gi libglib2.0-bin libkf6config-bin
+          python3 linux/check_plugins.py

@@ -1,7 +1,7 @@
 import Foundation
 
 @main struct StoreTests {
-  static func main() throws {
+  static func main() async throws {
     let fm = FileManager.default
     let root = fm.temporaryDirectory.resolvingSymlinksInPath().appendingPathComponent(
       UUID().uuidString)
@@ -50,6 +50,17 @@ import Foundation
       try? Data(contentsOf: $0.appendingPathComponent("Index.plist"))
     }
     precondition(originals.contains(original) && originals.count == 3)
+    let beforeCancel = try Data(contentsOf: index)
+    let cancelled = Task {
+      withUnsafeCurrentTask { $0?.cancel() }
+      return try store.apply(b, files: root, label: "Cancelled")
+    }
+    do {
+      _ = try await cancelled.value
+      fatalError("Cancelled selection was committed")
+    } catch is CancellationError {}
+    let afterCancel = try Data(contentsOf: index)
+    precondition(beforeCancel == afterCancel)
     let invalid = Data("invalid".utf8)
     try invalid.write(to: index)
     do {

@@ -17,6 +17,7 @@ tar xzf ../build/linux/Video-Wallpaper-Linux.tar.gz -C "$dir"
 mkdir -p "$XDG_CONFIG_HOME/video-wallpaper"
 ffmpeg -v error -f lavfi -i testsrc2=size=320x180:rate=24 -t 2 -c:v libx264 -pix_fmt yuv420p "$dir/test.mp4"
 printf '{"files":["%s/test.mp4"]}\n' "$dir" > "$XDG_CONFIG_HOME/video-wallpaper/playlist.json"
+cp "$XDG_CONFIG_HOME/video-wallpaper/playlist.json" "$dir/before.json"
 /usr/bin/python3 "$dir/video-wallpaper/app.py" &
 pid=$!
 # The player is created only after the web panel sends its ready message.
@@ -24,8 +25,10 @@ for attempt in {1..30}; do
   if ! kill -0 "$pid" 2>/dev/null; then exit 1; fi
   if pgrep -P "$pid" -x mpv > /dev/null; then
     sleep 3
-    pgrep -P "$pid" -x mpv > /dev/null
-    grep -q '"selected".*test.mp4' "$XDG_CONFIG_HOME/video-wallpaper/playlist.json"
+    player=$(pgrep -P "$pid" -x mpv)
+    grep -Fzxq -- "$dir/test.mp4" "/proc/$player/cmdline"
+    # The initial ready message must not rewrite a playlist on disk.
+    cmp "$dir/before.json" "$XDG_CONFIG_HOME/video-wallpaper/playlist.json"
     echo "WebKitGTK panel and mpv running under X11"
     exit 0
   fi
