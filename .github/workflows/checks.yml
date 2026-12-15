@@ -28,6 +28,8 @@ jobs:
           cd macos
           swiftc Policy.swift Environment.swift Library.swift tests/main.swift -o "$RUNNER_TEMP/policy"
           "$RUNNER_TEMP/policy"
+          swiftc -swift-version 5 Desktop.swift tests/Displays.swift -o "$RUNNER_TEMP/displays"
+          "$RUNNER_TEMP/displays"
           swiftc -swift-version 5 AerialDrop/*.swift AerialCache.swift AerialStore.swift tests/StoreTests.swift -o "$RUNNER_TEMP/store"
           "$RUNNER_TEMP/store"
           bash build.sh

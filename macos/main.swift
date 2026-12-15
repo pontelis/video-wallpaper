@@ -1,88 +1,20 @@
-import AVFoundation
 import AppKit
 import ServiceManagement
 import UniformTypeIdentifiers
 import WebKit
-
-final class DesktopWindow: NSPanel {
-  override var canBecomeKey: Bool { false }
-  override var canBecomeMain: Bool { false }
-  override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
-    frameRect
-  }
-  init() {
-    super.init(
-      contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered,
-      defer: false)
-    level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopWindow)) + 1)
-    collectionBehavior = [
-      .canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary, .canJoinAllApplications,
-    ]
-    ignoresMouseEvents = true
-    isReleasedWhenClosed = false
-    isMovable = false
-    hasShadow = false
-    hidesOnDeactivate = false
-    isExcludedFromWindowsMenu = true
-    animationBehavior = .none
-    isRestorable = false
-    backgroundColor = .clear
-    isOpaque = false
-    let view = NSView(frame: .zero)
-    view.wantsLayer = true
-    view.layerContentsRedrawPolicy = .onSetNeedsDisplay
-    view.layer?.masksToBounds = true
-    contentView = view
-  }
-}
-
-final class Clip {
-  let index: Int
-  let player = AVQueuePlayer()
-  let loop: AVPlayerLooper
-  let layer: AVPlayerLayer
-  var ready: NSKeyValueObservation?
-
-  init(_ index: Int, url: URL) {
-    self.index = index
-    player.isMuted = true
-    player.volume = 0
-    player.allowsExternalPlayback = false
-    player.audiovisualBackgroundPlaybackPolicy = .continuesIfPossible
-    player.preventsDisplaySleepDuringVideoPlayback = false
-    loop = AVPlayerLooper(player: player, templateItem: AVPlayerItem(url: url))
-    layer = AVPlayerLayer(player: player)
-    layer.videoGravity = .resizeAspectFill
-    layer.autoresizingMask = [.layerWidthSizable, .layerHeightSizable]
-    layer.opacity = 0
-  }
-
-  func remove() {
-    ready = nil
-    player.pause()
-    loop.disableLooping()
-    layer.player = nil
-    layer.removeFromSuperlayer()
-    player.removeAllItems()
-  }
-}
 
 final class Wallpaper: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindowDelegate,
   WKScriptMessageHandler, WKNavigationDelegate
 {
   private let prefs = UserDefaults.standard
   private let login = SMAppService.mainApp
-  private let desktop = DesktopWindow()
+  private let desktop = DesktopPlayback()
   private let tray = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
   private let menu = NSMenu()
-  private var current: Clip?
-  private var loading: Clip?
   private var timer: Timer?
-  private var delay: DispatchWorkItem?
   private var asleep = false
   private var inactive = false
   private var locked = false
-  private var covered = false
   private var paused = false
   private var media = [Media]()
   private var libraryReadOnly = false
@@ -123,7 +55,6 @@ final class Wallpaper: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindow
   private var busy = false
   private let periods = [0, 60, 300, 600, 900, 1800, 3600]
   private var index = 0
-  private var visibleDisplay = false
   private var failure: String?
   private var powerStatusNow = powerStatus()
   private var powerPoll: Timer?
@@ -134,21 +65,15 @@ final class Wallpaper: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindow
   private var blocked: String {
     if powerStatusNow.suspends(mode: prefs.integer(forKey: "energy")) { return "saving" }
     if let frontApp, appRules[frontApp] != nil { return "appPause" }
-    if !visibleDisplay || asleep || inactive || locked || (covered && prefs.bool(forKey: "hide")) {
+    if !desktop.hasTarget || asleep || inactive || locked
+      || (desktop.covered && prefs.bool(forKey: "hide")) {
       return "covered"
     }
     return ""
   }
   private var shouldPlay: Bool { !paused && blocked.isEmpty }
   private var lastBlock = ""
-  private var lastDisplay: String?
-  private func applyGravity() {
-    let fit = prefs.bool(forKey: "fit")
-    desktop.backgroundColor = fit ? .black : .clear
-    for c in [current, loading].compactMap({ $0 }) {
-      c.layer.videoGravity = fit ? .resizeAspect : .resizeAspectFill
-    }
-  }
+  private var lastBackdropDisplay: String?
   @objc private func appChanged(_ note: Notification) {
     frontApp = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
     if !appRules.isEmpty { applyPlayback() }
@@ -211,9 +136,8 @@ final class Wallpaper: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindow
     nc.addObserver(
       self, selector: #selector(layout), name: NSApplication.didChangeScreenParametersNotification,
       object: nil)
-    nc.addObserver(
-      self, selector: #selector(checkVisibility),
-      name: NSWindow.didChangeOcclusionStateNotification, object: desktop)
+    desktop.fit = prefs.bool(forKey: "fit")
+    desktop.onCoverageChange = { [weak self] in self?.coverageChanged() }
     let ws = NSWorkspace.shared.notificationCenter
     for name in [
       NSWorkspace.screensDidSleepNotification, NSWorkspace.screensDidWakeNotification,
@@ -251,7 +175,7 @@ final class Wallpaper: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindow
   }
 
   @objc private func spaceChanged() {
-    checkVisibility()
+    desktop.checkVisibility()
     if still && media.indices.contains(index) { setBackdrop() }
   }
 
@@ -274,18 +198,12 @@ final class Wallpaper: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindow
   }
 
   @objc private func layout() {
-    let screen = selectedDisplay()
-    let moved = screen?.screenID != lastDisplay
-    lastDisplay = screen?.screenID
-    visibleDisplay = screen != nil
-    if let screen {
-      desktop.setFrame(screen.frame, display: true)
-      if !media.isEmpty { desktop.orderFrontRegardless() }
-      checkVisibility()
-      if moved && current != nil && still { setBackdrop() }
-    } else {
-      desktop.orderOut(nil)
-    }
+    let selection = prefs.string(forKey: "display") ?? "auto"
+    let screens = NSScreen.screens.map { DisplayTarget(id: $0.screenID, frame: $0.frame) }
+    desktop.layout(screens, selection: selection)
+    let backdrop = backdropDisplay()?.screenID
+    if still && lastBackdropDisplay != backdrop && desktop.hasClip { setBackdrop() }
+    lastBackdropDisplay = backdrop
     applyPlayback()
     publish()
   }
@@ -313,28 +231,13 @@ final class Wallpaper: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindow
     scheduleNext()
   }
 
-  @objc private func checkVisibility() {
-    delay?.cancel()
-    if desktop.occlusionState.contains(.visible) {
-      covered = false
-      applyPlayback()
-    } else {
-      let action = DispatchWorkItem { [weak self] in
-        guard let self, !self.desktop.occlusionState.contains(.visible) else { return }
-        guard !self.covered else { return }
-        self.covered = true
-        self.applyPlayback()
-        // Prepare a frame close to the static background while the desktop is fully covered.
-        if self.still && !self.paused && !self.locked && !self.asleep && !self.inactive
-          && self.blocked == "covered" && self.prefs.bool(forKey: "hide")
-        {
-          self.current?.player.seek(
-            to: CMTime(seconds: 0.25, preferredTimescale: 600), toleranceBefore: .zero,
-            toleranceAfter: .zero)
-        }
-      }
-      delay = action
-      DispatchQueue.main.asyncAfter(deadline: .now() + 2, execute: action)
+  private func coverageChanged() {
+    applyPlayback()
+    // Align with the Mission Control still only when all targets are covered.
+    if desktop.covered && still && !paused && !locked && !asleep && !inactive
+      && blocked == "covered" && prefs.bool(forKey: "hide")
+    {
+      desktop.alignWithStill()
     }
   }
 
@@ -349,9 +252,7 @@ final class Wallpaper: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindow
       }
       publish()
     }
-    for clip in [current, loading].compactMap({ $0 }) {
-      if shouldPlay { clip.player.play() } else { clip.player.pause() }
-    }
+    desktop.setPlaying(shouldPlay)
   }
 
   private func scheduleNext() {
@@ -372,62 +273,19 @@ final class Wallpaper: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindow
     guard media.indices.contains(number) else { return }
     defer { publish() }
     let url = media[number].video
-    guard fm.fileExists(atPath: url.path), let root = desktop.contentView?.layer else {
+    guard fm.fileExists(atPath: url.path) else {
       failure = "fail"
       return
     }
     index = number
-    if !desktop.isVisible && visibleDisplay { desktop.orderFrontRegardless() }
     scheduleNext()
-    loading?.remove()
-    loading = nil
     failure = nil
     // A quick A → B → A selection may reuse A's visible layer. Persist
     // A before returning so the backdrop and next launch match the panel.
     prefs.set(media[index].id, forKey: "clipID")
     prefs.set(index, forKey: "clipIndex")
     if still { setBackdrop() }
-    if current?.index == number {
-      applyPlayback()
-      return
-    }
-    let next = Clip(number, url: url)
-    loading = next
-    applyGravity()
-    CATransaction.begin()
-    CATransaction.setDisableActions(true)
-    next.layer.frame = root.bounds
-    root.addSublayer(next.layer)
-    CATransaction.commit()
-    next.ready = next.layer.observe(\.isReadyForDisplay, options: [.new, .initial]) {
-      [weak self, weak next] layer, _ in
-      guard layer.isReadyForDisplay else { return }
-      DispatchQueue.main.async {
-        guard let self, let next, next === self.loading else { return }
-        self.reveal(next)
-      }
-    }
-    applyPlayback()
-  }
-
-  private func reveal(_ next: Clip) {
-    next.ready = nil
-    let old = current
-    current = next
-    loading = nil
-    CATransaction.begin()
-    CATransaction.setDisableActions(true)
-    CATransaction.setCompletionBlock { old?.remove() }
-    next.layer.opacity = 1
-    if old != nil {
-      let fade = CABasicAnimation(keyPath: "opacity")
-      fade.fromValue = 0
-      fade.toValue = 1
-      fade.duration = 0.5
-      fade.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-      next.layer.add(fade, forKey: "reveal")
-    }
-    CATransaction.commit()
+    desktop.select(number, url: url)
     applyPlayback()
   }
 
@@ -649,7 +507,7 @@ final class Wallpaper: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindow
     case "fit", "shuffle", "hide":
       prefs.set(n == 1, forKey: kind)
       if kind == "fit" {
-        applyGravity()
+        desktop.fit = prefs.bool(forKey: "fit")
         if still && !media.isEmpty { setBackdrop(force: true) }
       }
       applyPlayback()
@@ -758,14 +616,10 @@ final class Wallpaper: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindow
       return
     }
     timer?.invalidate()
-    loading?.remove()
-    loading = nil
-    current?.remove()
-    current = nil
+    desktop.clear()
     media = remaining
     aerial.remove(old.id)
     if media.isEmpty {
-      desktop.orderOut(nil)
       index = 0
       prefs.removeObject(forKey: "clipID")
       prefs.removeObject(forKey: "clipIndex")
@@ -777,7 +631,7 @@ final class Wallpaper: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindow
       select((n < index ? index - 1 : index) % media.count)
     }
     try? fm.removeItem(at: old.video)
-    if selectedDisplay().flatMap({ NSWorkspace.shared.desktopImageURL(for: $0) }) != old.still {
+    if backdropDisplay().flatMap({ NSWorkspace.shared.desktopImageURL(for: $0) }) != old.still {
       try? fm.removeItem(at: old.still)
     }
     publish()

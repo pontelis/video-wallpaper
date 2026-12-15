@@ -49,7 +49,8 @@ extension NSScreen {
   }
 }
 
-func selectedDisplay() -> NSScreen? {
+// Mission Control stills retain their single-display scope even when video spans all screens.
+func backdropDisplay() -> NSScreen? {
   let id = UserDefaults.standard.string(forKey: "display") ?? "auto"
   if id != "auto" { return NSScreen.screens.first { $0.screenID == id } }
   return laptop() ?? NSScreen.screens.first

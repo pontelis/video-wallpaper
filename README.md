@@ -24,7 +24,7 @@ The app works offline. It has no account system, analytics or media uploads. Bri
 | | macOS | Windows | Linux |
 |---|---|---|---|
 | Playback | AVFoundation | WebView2 with Explorer | mpv on X11, mpvpaper on compatible Wayland compositors |
-| Choose one monitor | Yes | Yes | X11. Wayland targets all outputs |
+| Monitor selection | All displays or one | One | One on X11. Wayland targets all outputs |
 | Pause when covered | Window occlusion | Full-screen foreground window | Maximized or full-screen foreground window on X11 |
 | Pause by foreground app | Yes | — | — |
 | Lock screen sync | Experimental Aerial video on macOS 26–27 | Optional still frame | Video with a GNOME or Plasma 6 plugin |
@@ -33,7 +33,11 @@ The app works offline. It has no account system, analytics or media uploads. Bri
 
 Unzip the universal app and move it to Applications. Preview builds have an ad hoc signature and are not notarized. If Gatekeeper blocks a download, build from source locally. Close the panel to keep playback running. Reopen it from the menu bar or launch the app again. **Quit** stops playback and unregisters the login item.
 
-**Match Mission Control background** sets a still frame as the system desktop picture to reduce flashes during transitions. Turning it off attempts to restore the previous image on the current display and Space. Other Spaces can retain that frame. This option is hidden when lock screen sync is enabled.
+**Settings → Display → All displays** plays the same video in sync on every connected desktop. When you upgrade from 1.2.0, the previous **Automatic** setting now includes external displays. Select a specific monitor before connecting a projector if you only want video on one screen. A pinned monitor keeps its selection while disconnected. The player waits for it to return.
+
+With **Pause when covered** on, the video keeps playing as long as any selected desktop is visible. Once all are fully covered for two seconds, playback pauses. Uncovering either desktop resumes playback unless manual pause, power saving or another pause rule is active.
+
+**Match Mission Control background** sets a still frame as the system desktop picture to reduce flashes during transitions. In All displays mode the still targets the built-in display or the first available display. Turning it off attempts to restore the previous image on the current display and Space. Other Spaces can retain that frame. This option is hidden when lock screen sync is enabled.
 
 #### Optional Aerial integration
 
@@ -87,6 +91,7 @@ Start in the repository root with Node.js 22.18+ and npm. Build the shared inter
 
 ```sh
 (cd macos && swiftc Policy.swift Environment.swift Library.swift tests/main.swift -o /tmp/vw-policy && /tmp/vw-policy)
+(cd macos && swiftc -swift-version 5 Desktop.swift tests/Displays.swift -o /tmp/vw-displays && /tmp/vw-displays)
 (cd macos && swiftc -swift-version 5 AerialDrop/*.swift AerialCache.swift AerialStore.swift tests/StoreTests.swift -o /tmp/vw-store && /tmp/vw-store)
 bash macos/build.sh
 ```

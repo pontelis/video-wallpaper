@@ -50,7 +50,14 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { intervals, send, type State, type Video, type Action } from "./host"
-import { language, translations, period, locales, type Texts } from "./i18n"
+import {
+  displayOptions,
+  language,
+  translations,
+  period,
+  locales,
+  type Texts,
+} from "./i18n"
 import "./style.css"
 
 function LockState({ state, t }: { state: string; t: Texts }) {
@@ -506,10 +513,7 @@ function App() {
                   name="display"
                   label={t.monitor}
                   value={s.display || "auto"}
-                  options={[
-                    ["auto", t.auto],
-                    ...s.displays.map((d) => [d.id, d.name] as const),
-                  ]}
+                  options={displayOptions(s, t)}
                   change={(v) => send("display", 0, v)}
                 />
               </div>

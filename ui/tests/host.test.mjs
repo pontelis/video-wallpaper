@@ -22,7 +22,7 @@ test("every native bridge receives equivalent messages", () => {
   ])
   assert.deepEqual(intervals, [0, 60, 300, 600, 900, 1800, 3600])
 })
-import { language, translations, locales, period } from "../src/i18n.ts"
+import { displayOptions, language, translations, locales, period } from "../src/i18n.ts"
 test("all 20 locales contain every non-empty message and render every interval", () => {
   const keys = Object.keys(translations("en")).sort()
   assert.equal(locales.length, 20)
@@ -37,4 +37,27 @@ test("all 20 locales contain every non-empty message and render every interval",
   assert.equal(language("system", ["zh-Hans-CN"]), "zh")
   assert.equal(language("unknown", []), "en")
   assert.equal(language("ar", ["en"]), "ar")
+})
+
+test("macOS lists all desktops and preserves a disconnected monitor selection", () => {
+  const t = translations("en")
+  const state = {
+    system: "macOS",
+    display: "external",
+    displays: [{ id: "builtin", name: "Laptop" }],
+  }
+  assert.deepEqual(displayOptions(state, t), [
+    ["auto", t.allDisplays],
+    ["external", t.disconnected],
+    ["builtin", "Laptop"],
+  ])
+  state.displays.push({ id: "external", name: "Reconnected" })
+  assert.deepEqual(displayOptions(state, t), [
+    ["auto", t.allDisplays],
+    ["builtin", "Laptop"],
+    ["external", "Reconnected"],
+  ])
+  for (const system of ["Windows", "Linux"]) {
+    assert.equal(displayOptions({ ...state, system }, t)[0][1], t.auto)
+  }
 })

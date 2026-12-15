@@ -24,10 +24,12 @@ Run commands from the project root. See the [build guide](README.md#build-and-te
 | Area | Useful checks |
 | --- | --- |
 | Controls | `cd ui && npm ci && npm test && npm run build` |
-| macOS | Run both Swift test executables in the build guide and `bash macos/build.sh`. The store test uses temporary files. |
+| macOS | Run all three Swift test executables in the build guide and `bash macos/build.sh`. The store test uses temporary files. |
 | Windows | `cd windows && bash build.sh && go test ./... && GOOS=windows GOARCH=amd64 go vet ./...` |
 | Linux | `cd linux && python3 -m unittest -v && python3 build.py` |
 | Linux integrations | In an isolated session, run `cd linux && python3 check_plugins.py` and `dbus-run-session -- xvfb-run -a bash smoke.sh` with the dependencies in CI. |
+
+For a macOS playback check, run `/tmp/vw-displays /path/to/test.mp4` after the build guide's display tests. Use a non-sensitive local H.264 clip. Two small video windows appear briefly, one per screen if available. The test covers and uncovers them and simulates a monitor reconnect without editing any wallpaper settings.
 
 On Windows, set `VW_TEST_VIDEO` to a local test MP4 to exercise frame extraction. The test skips the system wallpaper write. For an actual lock screen check, use your own disposable test profile. Confirm that manual selection, timer rotation, a missing file, disabling sync and switching back to a system wallpaper behave as documented. Distinguish tests in a virtual display from testing a real desktop session.
 
